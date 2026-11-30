@@ -70,14 +70,14 @@ Don't default to "dark mode SaaS with a blue-purple gradient". It's the dashboar
 
 ### 3. Colour: one loud thing
 
-Choose the palette from the subject, the brand (if there is one) and the direction. The palettes in `references/taste.md` show the kind of palette the team likes; they're options, not defaults. Don't reuse the same one on every page, or everything starts to look alike.
+The caller decides the colours: what the user asks for, the project's configuration or design system, or the brand. This skill decides how they're used. If no colours are given, choose a restrained set that fits the subject and direction, and name them in your summary so the caller can swap them.
 
 Use the 60-30-10 rule: about 60% background/main colour, 30% a supporting tone, 10% or less a loud accent. In dataviz the accent has a job: it marks the thing the headline is about (the series, bar, point, or the hero figure — never words inside a title). Everything else is muted, using greys or tints of the main hue, so the accent has something to stand out from.
 
 - Colour encodes meaning, not decoration. If two things are the same colour, the reader assumes they're related.
 - One highlighted series plus grey context beats six rainbow series almost every time.
 - Use semantic colours (bad/good) only where something is actually bad or good, and only one or two of them.
-- Check contrast: text needs 4.5:1 (3:1 for large text); chart marks against the background need about 3:1 (this applies inside an app too; see step 6). Bright accents (lime, coral, cobalt, orange) often fail for small text, so use them for marks and fills and put text in a darker shade. `references/taste.md` lists checked palettes.
+- Check contrast: text needs 4.5:1 (3:1 for large text); chart marks against the background need about 3:1 (this applies inside an app too; see step 6). Bright accents (lime, coral, cobalt, orange) often fail for small text, so use them for marks and fills and put text in a darker shade.
 
 ### 4. Choose chart forms on purpose
 

@@ -173,7 +173,7 @@ The art-direction layer for data visualizations and dashboards that should look 
 
 On a standalone page it runs the full workflow. Inside an existing app, the project's design system wins: the skill keeps the story, chart forms and labelling, and skips choosing a direction, palette and typefaces. Counts small enough to identify someone are suppressed everywhere in the output, including tooltips and the page's embedded data, and one-mark-per-item forms plot aggregated units, never individuals. This matters for public health and education data.
 
-`references/taste.md` is the team's default taste. Change it by PR, not from a session, since installed skills are copies. `evals/` holds four test prompts with graders, one of them for the small-number rule, for checking changes to the skill.
+It doesn't prescribe colours: the caller sets them in the request or the project's configuration, and the skill decides how they're used (one accent on the finding, everything else muted). `references/taste.md` is the team's default taste. Change it by PR, not from a session, since installed skills are copies. `evals/` holds four test prompts with graders, one of them for the small-number rule, for checking changes to the skill.
 
 **Usage:** `/signature-dataviz [what to build]`
 

@@ -20,6 +20,8 @@ A project that needs a different rule overrides it in its own `CLAUDE.md`, with 
 
 ## When a project wants more
 
+For a report, data story or standalone dashboard that should stand out, run [`/signature-dataviz`](../.claude/skills/signature-dataviz/SKILL.md). It's opt-in, and inside an existing app it defers to the project's design system.
+
 For a product where design quality is a goal in itself, such as a client-facing site or a redesign, look at [Impeccable](https://github.com/pbakaus/impeccable). It's a design skill with commands for critique, audit and polish, and a detector hook that flags generic-AI patterns as Claude edits. It works best adopted per project with a pinned version, not inherited by everything.
 
 It runs third-party code inside sessions that can hold credentials, so a project adopting it must:

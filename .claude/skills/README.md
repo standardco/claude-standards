@@ -12,7 +12,7 @@ See [`docs/adoption.md`](../../docs/adoption.md) for how to set up the `## Skill
 
 ## Adding a skill
 
-1. Create a `<skill-name>/SKILL.md` file here.
+1. Create a `<skill-name>/SKILL.md` file here. Supporting files can sit beside it (`references/`, `evals/`); adoption copies the whole folder.
 2. Write a structured prompt with clear inputs, steps, and expected outputs.
 3. Keep it generic — no project-specific URLs, IDs, or branch names. Use the project's `CLAUDE.md` for that.
 4. Document it in this README.
@@ -30,6 +30,7 @@ See [`docs/adoption.md`](../../docs/adoption.md) for how to set up the `## Skill
 | `/handoff` | "notes for the other session" | Summarizes this session's work as a briefing for a coupled project's Claude session and copies it to the clipboard |
 | `/build-mcp-server` | "wrap this API in an MCP", "audit this MCP server" | Builds a read-only MCP server over an existing project's API, and audits one against the failure taxonomy that produces confidently wrong answers |
 | `/1password` | "use the token from 1Password", a task that needs a credential | Finds items by metadata, writes `op://` references, runs commands under `op run`, so secret values never enter Claude's context |
+| `/signature-dataviz` | Opt-in only: typed as `/signature-dataviz` | Art-directs a report, data story or standalone dashboard: finds the story, picks a visual direction, labels and annotates directly, critiques its own screenshot |
 
 ### sprint-recap
 
@@ -161,3 +162,22 @@ The base [`settings.json`](../settings.json) denies `op read`, and any `op` comm
 - 1Password account URL (set as `OP_ACCOUNT`; required when more than one account is signed in)
 - Vault
 - Reference file (defaults to `.env.1password`)
+
+### signature-dataviz
+
+**Author:** Alex Pavluck ([@alexpavluck](https://github.com/alexpavluck)).
+
+The art-direction layer for data visualizations and dashboards that should look designed rather than like Excel output or a stock admin template. It finds the story and writes titles that state it, commits to one visual direction, uses a 60-30-10 palette and chart forms beyond bar, line and pie, labels and annotates directly in the Tufte style, composes the page around one hero, and checks the rendered page from a screenshot. Pairs with a `dataviz` skill for chart correctness and accessibility if one is installed (Anthropic ships one); it works without.
+
+**Opt-in.** `disable-model-invocation` is set, so it runs only when someone types `/signature-dataviz`. A plain "make a dashboard" gets the base Design baseline, not this. Making it automatic is a one-line change, deferred until it has been used on real work.
+
+On a standalone page it runs the full workflow. Inside an existing app, the project's design system wins: the skill keeps the story, chart forms and labelling, and skips choosing a direction, palette and typefaces. Counts small enough to identify someone are suppressed everywhere in the output, including tooltips and the page's embedded data, and one-mark-per-item forms plot aggregated units, never individuals. This matters for public health and education data.
+
+`references/taste.md` is the team's default taste. Change it by PR, not from a session, since installed skills are copies. `evals/` holds four test prompts with graders, one of them for the small-number rule, for checking changes to the skill.
+
+**Usage:** `/signature-dataviz [what to build]`
+
+**Project context needed** (in `CLAUDE.md` → `## Skill Configuration`, all optional):
+- Brand palette and typefaces, or the design system to follow
+- Default visual direction
+- Small-number suppression threshold (defaults to 10)

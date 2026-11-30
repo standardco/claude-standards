@@ -120,6 +120,11 @@ Key files:
 - **Vault:** `<VAULT>`
 - **Reference file:** `.env.1password` — gitignored; `op://` references only, never values
 
+### signature-dataviz
+- **Palette and typefaces:** <BRAND COLOURS AND FONTS, or "follow the design system">
+- **Default direction:** <e.g. Editorial, or "none">
+- **Small-number threshold:** <e.g. counts under 10 are suppressed>
+
 ## Conventions
 
 <!-- Add project-specific rules the style-enforcer should know about. -->

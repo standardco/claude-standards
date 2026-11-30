@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: course-dashboard
+expected_outcome: |
+  A single index.html dashboard with a distinctive, non-template look that leads with a clear story (for example the May mobile launch lifting enrolments and the module 4 drop-off), labels charts directly and annotates key moments.

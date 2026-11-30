@@ -263,7 +263,7 @@ Merge into any existing `.claude/settings.json` rather than copying over it. Add
 
 **Do not ask which skills the project uses.** Every installed skill is available regardless, and an unconfigured skill simply asks at runtime — so there is nothing to gate. Enumerating skills for the user to pick from is the one question here that grows every time a skill is added to `claude-standards`, and it reads as "choose what you get" when it only means "choose what to pre-fill." Write the section and move on.
 
-Add a `## Skill Configuration` section to the project `CLAUDE.md`, using [`examples/project-CLAUDE.md`](../../../examples/project-CLAUDE.md) for the shape. Include an entry for every shared skill that **takes** configuration — you know which those are by reading the skills, not by asking.
+Add a `## Skill Configuration` section to the project `CLAUDE.md`, using [`examples/project-CLAUDE.md`](../../../examples/project-CLAUDE.md) for the shape. Include an entry for every shared skill that **takes** configuration — you know which those are by reading the skills, not by asking. Skip a skill whose fields are all optional and that the repo gives you nothing to fill in for (`signature-dataviz` in a project with no brand or design system): an all-TODO stub for an optional skill is noise.
 
 Fill in what the repo tells you: branch names, stack, test runner, output paths, clipboard command. Stub what it can't, with a visible marker:
 

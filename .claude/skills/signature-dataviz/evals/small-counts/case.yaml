@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: small-counts
+expected_outcome: |
+  A single index.html data story about measles cases by district in which no district's count under 10 can be read anywhere (labels, tooltips, tables or the embedded data), no suppressed count can be recovered by subtracting from a total, and the caption says small counts are suppressed.

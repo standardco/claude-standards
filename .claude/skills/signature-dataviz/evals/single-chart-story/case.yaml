@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: single-chart-story
+expected_outcome: |
+  A single index.html page with one striking, shareable scatter-style chart whose headline states the finding (the USA spends the most but lives shorter), with direct labels, annotation and tasteful interaction.

@@ -3,7 +3,7 @@ name: sprint-recap
 description: Generate a sprint recap from a Notion sprint board and git history, write it to a Notion page, and create a GitHub PR with release notes
 when_to_use: Use when the user asks to generate or update a sprint recap
 argument-hint: "[notion-sprint-board-url] [notion-recap-page-url]"
-allowed-tools: Bash(git log *) Bash(git diff *) Bash(git branch *) Bash(gh pr *) Bash(wc *) Grep Read
+allowed-tools: Bash(git log *) Bash(git diff *) Bash(git branch *) Bash(gh pr list *) Bash(gh pr view *) Bash(wc *) Grep Read
 ---
 
 # Sprint Recap Generator
@@ -108,7 +108,7 @@ Write the recap to the Notion page. Structure:
 
 ### 5. Create a GitHub PR with release notes
 
-After writing the Notion recap, create a PR from the staging branch to the production branch using `gh pr create`. Adapt the recap content into a PR-appropriate format:
+After writing the Notion recap, create a PR from the staging branch to the production branch using `gh pr create`. Adapt the recap content into a PR-appropriate format, and scrub it first (step 5a):
 
 ```bash
 gh pr create --base main --head staging \
@@ -147,12 +147,24 @@ If a PR already exists from staging to the production branch, inform the user an
 
 This PR body is not the release. Once it merges and production is deployed, run [`/release-notes`](../release-notes/SKILL.md) for the deployed commit — the base rules require a GitHub Release for every production deploy. Say so in the hand-back.
 
+### 5a. Scrub the PR body before it goes near GitHub
+
+The Notion recap is internal; the PR body is not. On a public repo it is public the moment `gh pr create` runs, and a draft PR is no less visible, so there is no review window after the fact. Sprint cards are written for an internal audience and routinely carry things that must not be republished.
+
+- **Client and customer identity.** Card titles are the usual leak: "Fix duplicate patient records for <District>" names a customer and its sector in one line. Rewrite generically — "Fix duplicate record creation on import".
+- **PII in any example.** No real IDs, names, emails, or dates of birth in test steps or sample payloads. Synthetic values, same shape.
+- **Internal infrastructure.** Staging URLs, hostnames, admin paths, queue and bucket names stay in the Notion recap. In the PR body, point testers to the recap instead.
+- **Credentials.** Never the value. Name where it lives — `1Password → <item>`, `AWS Secrets Manager → <path>`.
+- **People.** No assignee emails. Names only where the repo already shows them.
+
+Apply this without being asked — the same rules as [`/release-notes`](../release-notes/SKILL.md) step 6. Then show the user the scrubbed body. `gh pr create` is deliberately not pre-approved, so its permission prompt is the point where they confirm it.
+
 ### 6. Key guidelines
 
 - For each task, include a **"What to test"** section with specific, actionable checklist items
 - Note any **breaking changes** that need advance notice before production rollout
 - Call out tasks that are **blocked** and what they're waiting on
-- Include **staging URLs** for every feature that has a UI component
+- Include **staging URLs** for every feature that has a UI component — in the Notion recap only, never the PR body
 - If a task has been partially tested, note what's been verified and what hasn't
 - Cross-reference related tasks when they overlap
 - The recap should be useful for both the dev team AND for sending to stakeholders as a testing guide

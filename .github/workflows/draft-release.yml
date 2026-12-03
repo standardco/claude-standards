@@ -49,16 +49,19 @@ jobs:
         run: |
           set -euo pipefail
 
-          # The bypass needs a reason, and the reason is kept where the deploy's
-          # run is. It goes to the summary only, never stdout, where caller text
-          # could be read as a workflow command.
+          # The bypass needs a reason, and the reason is kept with the deploy's
+          # run. It is written to the summary, never to the script's stdout, where
+          # caller text could be read as a workflow command. The runner still
+          # shows it in the step's env header, so it is public on a public repo.
           if [[ -n "${SKIP_REASON//[[:space:]]/}" ]]; then
             {
               echo "### No release for this deploy"
               echo
               echo "Skipped on purpose. Reason given:"
               echo
-              printf '> %s\n' "$SKIP_REASON"
+              # Quote every line, so a multi-line reason sent through the API
+              # can't add headings that make the summary claim a release exists.
+              while IFS= read -r line; do printf '> %s\n' "$line"; done <<<"$SKIP_REASON"
             } >> "$GITHUB_STEP_SUMMARY"
             echo "::notice::Release skipped by skip_reason; see the run summary."
             exit 0
@@ -70,8 +73,9 @@ jobs:
             echo "::error::target must be the full 40-character SHA of the deployed commit"
             exit 1
           fi
-          # git's own ref rules, plus no leading '-' so gh can't read the tag as a flag.
-          if [[ "$TAG" == -* ]] || ! git check-ref-format "refs/tags/$TAG"; then
+          # git's own ref rules, plus no leading '-' so gh can't read the tag as a
+          # flag, and no '#' or '%', which git allows but would break the API path.
+          if [[ "$TAG" == -* || "$TAG" == *[#%]* ]] || ! git check-ref-format "refs/tags/$TAG"; then
             echo "::error::tag is not a valid git tag name"
             exit 1
           fi
@@ -79,8 +83,12 @@ jobs:
           # Only "not found" means there is no release yet. Any other failure
           # (rate limit, auth, 5xx) must stop here, or a second draft with the
           # same tag gets created - drafts have no git tag to collide on.
-          if out=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>&1); then
-            if [[ "$out" == "true" ]]; then
+          if out=$(gh release view "$TAG" --json isDraft,targetCommitish --jq '"\(.isDraft) \(.targetCommitish)"' 2>&1); then
+            read -r is_draft draft_target <<<"$out"
+            if [[ "$is_draft" == "true" && "$draft_target" == "$TARGET" ]]; then
+              # A re-run of the job that created this draft. Nothing to change.
+              echo "::notice::Draft for $TAG already points at the deployed commit."
+            elif [[ "$is_draft" == "true" ]]; then
               # Same version deployed again before the draft was published: the
               # draft must point at what is running now. Notes are left alone.
               gh release edit "$TAG" --target "$TARGET"
@@ -89,11 +97,14 @@ jobs:
               # A rollback, a re-run, or a config-only redeploy ships a commit
               # that already has its release. Only new code under an old tag is
               # an unrecorded deploy.
-              tag_sha=$(gh api "repos/$GH_REPO/commits/refs/tags/$TAG" --jq .sha)
+              if ! tag_sha=$(gh api "repos/$GH_REPO/commits/refs/tags/$TAG" --jq .sha 2>/dev/null); then
+                echo "::error::Could not look up the commit for the published tag."
+                exit 1
+              fi
               if [[ "$tag_sha" == "$TARGET" ]]; then
                 echo "::notice::$TAG is already published at the deployed commit; this deploy is already recorded."
               else
-                echo "::error::$TAG is already published at a different commit, so this deploy has no release. Bump the tag, or pass skip_reason."
+                echo "::error::$TAG is already published at a different commit, so this deploy has no release. Use a new tag, or pass skip_reason."
                 exit 1
               fi
             fi

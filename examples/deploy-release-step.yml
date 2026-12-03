@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       release_skip_reason:
-        description: Leave empty to record a release. Fill in only to deploy without one, and say why.
+        description: Leave empty to record a release. Fill in only to deploy without one, and say why. Anyone who can see the run can read it, so give the category, not incident detail, PII or internal names
         required: false
         default: ""
 
@@ -30,6 +30,11 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     container: <PROJECT_DEV_IMAGE> # same image as local dev, per the base rules
+    # Only main deploys. A manual run can pick any branch, and the same run can
+    # skip its release, so the guard and the environment are what stop an
+    # unreviewed branch shipping unrecorded. In the production environment's
+    # settings, also restrict deployment branches to main.
+    if: github.ref == 'refs/heads/main'
     environment: production
     outputs:
       tag: ${{ steps.version.outputs.tag }}

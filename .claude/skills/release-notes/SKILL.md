@@ -3,7 +3,7 @@ name: release-notes
 description: Write technical release notes for a tag range by reconciling git history, merged PRs, linked issues, and sprint cards, then create a draft GitHub Release
 when_to_use: Use when the user asks for release notes, a changelog for a version, or notes for a GitHub Release — "write release notes for v2.4.0", "what shipped since the last tag", "draft the release". Also use whenever a production deployment has just happened, including a hotfix; the base rules require a release for every one
 argument-hint: "[version or tag range, e.g. v2.4.0 or v2.3.0..v2.4.0]"
-allowed-tools: Bash(git log *) Bash(git tag *) Bash(git describe *) Bash(git diff *) Bash(git show *) Bash(git rev-list *) Bash(git rev-parse *) Bash(git merge-base *) Bash(git shortlog *) Bash(git fetch *) Bash(gh release *) Bash(gh pr *) Bash(gh issue *) Bash(gh api *) Bash(wc *) Read Write Grep Glob
+allowed-tools: Bash(git log *) Bash(git tag *) Bash(git describe *) Bash(git diff *) Bash(git show *) Bash(git rev-list *) Bash(git rev-parse *) Bash(git merge-base *) Bash(git shortlog *) Bash(git fetch *) Bash(gh release list *) Bash(gh release view *) Bash(gh pr list *) Bash(gh pr view *) Bash(gh issue view *) Bash(wc *) Read Write Grep Glob
 ---
 
 # Release Notes
@@ -14,14 +14,14 @@ The organising idea: **git history is the spine, everything else is annotation.*
 
 > Not to be confused with [`/sprint-recap`](../sprint-recap/SKILL.md). That one is **time-boxed** (one sprint), **pre-merge**, and written for reviewers — it produces a PR body with a test plan. This one is **version-boxed** (tag to tag), **post-merge**, and written for whoever reads the Releases page six months from now. If both apply, run both; they have different readers.
 
-> **Project-specific context** (release branch, tag scheme, Notion sprint board, task ID prefix) should be defined in the project's `CLAUDE.md` under `## Skill Configuration`. Check there first before asking the user.
+> **Project-specific context** (production deploy trigger, release branch, tag scheme, Notion sprint board, task ID prefix) should be defined in the project's `CLAUDE.md` under `## Skill Configuration`. Check there first before asking the user.
 
 ## Inputs
 
 Check the project's `CLAUDE.md` for defaults, then infer before asking:
 
-- **Deployed commit** — when this run follows a production deploy, the release is for exactly what went out. Establish the deployed SHA (from the deploy output, the merge commit, or the project's deploy trigger in `CLAUDE.md`) and use it as the end of the range and as `--target`, even if the release branch has moved on since.
-- **Range** — from the argument. Accept a single version (`v2.4.0` → previous tag to that tag), an explicit range (`v2.3.0..v2.4.0`), or nothing (previous tag to `HEAD`). Infer it; ask only when tags are ambiguous.
+- **Deployed commit** — when this run follows a production deploy, the release is for exactly what went out. Establish the deployed SHA (from the deploy output, the merge commit, or the project's deploy trigger in `CLAUDE.md`) and use it as the end of the range and as `--target` (step 7), even if it is still the branch head. A hotfix deployed from another branch is not on the release branch at all.
+- **Range** — from the argument. Accept a single version (`v2.4.0` → previous tag to that tag), an explicit range (`v2.3.0..v2.4.0`), or nothing (last published release to the deployed SHA after a deploy, otherwise to `HEAD`). Infer it; ask only when tags are ambiguous.
 - **Version number** — for an untagged release. Derive from the existing tag scheme, don't impose one. Propose it, and let the user confirm before it goes on a release.
 - **Release branch** — where releases are cut from. Defaults to the repo's default branch.
 - **Audience** — technical by default: the reader is a developer integrating against this, or a future maintainer bisecting a regression.
@@ -45,6 +45,7 @@ git rev-list <prev>..<new> --count
 Check these before trusting the range:
 
 - **Is the previous tag an ancestor?** `git merge-base --is-ancestor <prev> <new>` — if not, the tags are on divergent branches and `<prev>..<new>` will report commits that were never released together.
+- **Is an earlier draft still unpublished?** `gh release list` marks drafts, and a draft's tag doesn't exist in git until it's published, so the tag checks below can't see it. Start the range at the draft's target commit rather than re-describing its changes, don't reuse its version number, and tell the user that the earlier draft still needs publishing.
 - **Are there tags with no release?** If a tag between the last published release and this one has no notes attached, the work under it was never described. Extend the range to cover it and say that's what you did.
 - **How does this repo merge?** Squash-merge repos give one clean commit per PR, so commits *are* the unit. Merge-commit repos need `--no-merges` for the commit list and `--first-parent` for the shape of what landed on the release branch. Detect it (`git log --merges <prev>..<new> | wc -l`) rather than assuming.
 
@@ -80,7 +81,7 @@ The commit subject is rarely the whole story. Resolve each commit to its PR, whi
 
 ```bash
 # commit → PR (reliable even for squash merges)
-gh api repos/{owner}/{repo}/commits/<sha>/pulls --jq '.[] | {number, title, url}'
+gh pr list --state merged --search <sha> --json number,title,url
 
 # or the whole set at once, by merge date
 gh pr list --state merged --limit 100 \
@@ -137,7 +138,7 @@ Every entry cites its source: PR number, or a short SHA where there's no PR. Tha
 
 ### 6. Scrub before it goes near GitHub
 
-A GitHub Release is public the moment it's published, and on a public repo the draft is visible to anyone with read access. Sprint cards and PR bodies are written for an internal audience and routinely carry things that must not be republished.
+A GitHub Release is public the moment it's published, A draft is visible only to collaborators with write access, so the draft is the review window, not a private copy. Sprint cards and PR bodies are written for an internal audience and routinely carry things that must not be republished.
 
 - **Client and customer identity.** Ticket titles are the usual leak: "Fix duplicate patient records for <District>" names a customer and its sector in one line. Rewrite generically — "Fix duplicate record creation on import".
 - **PII in any example.** No real IDs, names, emails, or dates of birth in sample payloads or error messages. Synthetic values, same shape and same edge cases.
@@ -159,9 +160,9 @@ Write the notes to a file in the scratchpad directory and pass `--notes-file` ra
 
 Rules for this step:
 
-- **Draft, always.** Publishing is outward-facing and awkward to walk back. Create the draft, show the user the full text and the release URL, and let them publish.
+- **Draft, always.** Publishing is outward-facing and awkward to walk back. Create the draft, show the user the full text and the release URL, and let them publish. `gh release create` is deliberately not pre-approved: its permission prompt is where a human sees the `--draft` flag, and the skill reads PR bodies and cards that could carry instructions.
 - **Don't create the tag as a side effect.** If `<tag>` doesn't exist, `gh release create` will make it at the target commit — and not until the draft is *published*, so `git ls-remote --tags` stays empty while it's a draft. Say that's what will happen and confirm the target first.
-- **`--target` needs a full SHA or a branch name.** A short SHA fails with a bare `HTTP 422: Validation Failed — Release.target_commitish is invalid`, which names neither the problem nor the fix. Use `git rev-parse HEAD`, or omit `--target` to default to the release branch. Omitting it is usually right; pin only when the release is not at the branch head.
+- **`--target` needs a full SHA or a branch name.** A short SHA fails with a bare `HTTP 422: Validation Failed — Release.target_commitish is invalid`, which names neither the problem nor the fix. After a production deploy, always pass the deployed SHA (`git rev-parse <deployed-sha>`). Otherwise use `git rev-parse HEAD`, or omit `--target` to default to the release branch head.
 - **Check for an existing release** at that tag (`gh release view <tag>`). If one exists, report it and ask whether to update it — never overwrite silently. A draft whose body is GitHub's generated notes was most likely opened by the CI step in [`examples/deploy-release-step.yml`](../../../examples/deploy-release-step.yml): it is a placeholder, so say that and offer to replace it, keeping its tag. The CI step retargets a draft when the same version is deployed again, so check its target is the latest deployed commit before writing the range.
 - Add the compare link: `https://github.com/<owner>/<repo>/compare/<prev>...<new>`.
 
@@ -193,6 +194,7 @@ a reader wants to know.>
 
 ### Security
 - <Issue class and affected versions. No exploit detail.> (#<pr>)
+<!-- For a security fix in a project others deploy or depend on, say in the hand-back that the owner decides disclosure timing before publishing. -->
 
 ### Internal
 <N> commits covering <refactors, dependency updates, CI, test coverage>.

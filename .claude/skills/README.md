@@ -68,9 +68,9 @@ Entries are grouped by what the reader must do — breaking changes first, inter
 
 Distinct from `/sprint-recap`: that one is time-boxed, pre-merge, and written for reviewers as a PR body with a test plan. This one is version-boxed, post-merge, and written for whoever reads the Releases page later.
 
-**Usage:** `/release-notes [v2.4.0 | v2.3.0..v2.4.0]` — omit the range to use the last tag through `HEAD`.
-
 Run it after every production deploy, hotfixes included — the base rules require a release for each one, tagged at the deployed commit.
+
+**Usage:** `/release-notes [v2.4.0 | v2.3.0..v2.4.0]` — omit the range to cover the last published release through the deployed commit (or `HEAD` outside a deploy).
 
 **Project context needed** (in `CLAUDE.md` → `## Skill Configuration`):
 - What triggers a production deploy

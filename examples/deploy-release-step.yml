@@ -16,6 +16,12 @@ name: Deploy to production
 on:
   push:
     branches: [main] # the project's production deploy trigger
+  workflow_dispatch:
+    inputs:
+      release_skip_reason:
+        description: Leave empty to record a release. Fill in only to deploy without one, and say why.
+        required: false
+        default: ""
 
 permissions:
   contents: read # widened per job only where needed
@@ -33,8 +39,9 @@ jobs:
       # ... the project's existing build and deploy steps ...
 
       # Derive the tag from the project's existing scheme. Don't invent one.
-      # It must change on every production deploy: a tag that is already
-      # published fails the release job, because that deploy has no record.
+      # It must change whenever new code deploys: a tag already published at a
+      # different commit fails the release job, because that deploy has no
+      # record. Rollbacks and re-runs of a released commit pass.
       # This example assumes the version lives in a VERSION file.
       #
       # Record the commit actually checked out. github.sha is only the deployed
@@ -53,3 +60,6 @@ jobs:
     with:
       tag: ${{ needs.deploy.outputs.tag }}
       target: ${{ needs.deploy.outputs.sha }}
+      # The bypass. Empty on push; set by hand on a manual run. Its reason is
+      # kept in the run summary, so the skip stays visible later.
+      skip_reason: ${{ inputs.release_skip_reason }}

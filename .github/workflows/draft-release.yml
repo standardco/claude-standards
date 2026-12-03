@@ -21,6 +21,11 @@ on:
         description: Full 40-character SHA of the commit that was deployed
         required: true
         type: string
+      skip_reason:
+        description: Why this deploy gets no release. Set only to bypass; the reason is written to the run summary, which anyone who can see the run can read
+        required: false
+        type: string
+        default: ""
 
 permissions: {}
 
@@ -40,8 +45,24 @@ jobs:
           # caller-controlled text and would otherwise be shell-interpolated.
           TAG: ${{ inputs.tag }}
           TARGET: ${{ inputs.target }}
+          SKIP_REASON: ${{ inputs.skip_reason }}
         run: |
           set -euo pipefail
+
+          # The bypass needs a reason, and the reason is kept where the deploy's
+          # run is. It goes to the summary only, never stdout, where caller text
+          # could be read as a workflow command.
+          if [[ -n "${SKIP_REASON//[[:space:]]/}" ]]; then
+            {
+              echo "### No release for this deploy"
+              echo
+              echo "Skipped on purpose. Reason given:"
+              echo
+              printf '> %s\n' "$SKIP_REASON"
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::notice::Release skipped by skip_reason; see the run summary."
+            exit 0
+          fi
 
           # A short SHA fails at the API with a bare 422; catch it here with a reason.
           # Neither input is echoed back: on a public repo these logs are public.
@@ -65,8 +86,16 @@ jobs:
               gh release edit "$TAG" --target "$TARGET"
               echo "::warning::Draft for $TAG retargeted to the latest deployed commit. If /release-notes already ran, re-run it to cover the new commits."
             else
-              echo "::error::$TAG is already published, so this deploy has no release. The tag must change on every production deploy."
-              exit 1
+              # A rollback, a re-run, or a config-only redeploy ships a commit
+              # that already has its release. Only new code under an old tag is
+              # an unrecorded deploy.
+              tag_sha=$(gh api "repos/$GH_REPO/commits/refs/tags/$TAG" --jq .sha)
+              if [[ "$tag_sha" == "$TARGET" ]]; then
+                echo "::notice::$TAG is already published at the deployed commit; this deploy is already recorded."
+              else
+                echo "::error::$TAG is already published at a different commit, so this deploy has no release. Bump the tag, or pass skip_reason."
+                exit 1
+              fi
             fi
             exit 0
           elif ! grep -qi 'not found' <<<"$out"; then
@@ -78,7 +107,7 @@ jobs:
           # and attaches the release to the tag's commit - a record of the wrong deploy.
           if tag_sha=$(gh api "repos/$GH_REPO/commits/refs/tags/$TAG" --jq .sha 2>/dev/null) \
              && [[ "$tag_sha" != "$TARGET" ]]; then
-            echo "::error::Tag $TAG already exists at a different commit from the one deployed. Use a new tag."
+            echo "::error::Tag $TAG already exists at a different commit from the one deployed. Use a new tag, or pass skip_reason."
             exit 1
           fi
 

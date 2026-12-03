@@ -1,7 +1,7 @@
 ---
 name: release-notes
 description: Write technical release notes for a tag range by reconciling git history, merged PRs, linked issues, and sprint cards, then create a draft GitHub Release
-when_to_use: Use when the user asks for release notes, a changelog for a version, or notes for a GitHub Release — "write release notes for v2.4.0", "what shipped since the last tag", "draft the release". Also use whenever a production deployment has just happened, including a hotfix; the base rules require a release for every one
+when_to_use: Use when the user asks for release notes, a changelog for a version, or notes for a GitHub Release — "write release notes for v2.4.0", "what shipped since the last tag", "draft the release". Also use whenever a production deployment has just happened, including a hotfix; the base rules require a release for every one unless the developer skips it
 argument-hint: "[version or tag range, e.g. v2.4.0 or v2.3.0..v2.4.0]"
 allowed-tools: Bash(git log *) Bash(git tag *) Bash(git describe *) Bash(git diff *) Bash(git show *) Bash(git rev-list *) Bash(git rev-parse *) Bash(git merge-base *) Bash(git shortlog *) Bash(git fetch *) Bash(gh release list *) Bash(gh release view *) Bash(gh pr list *) Bash(gh pr view *) Bash(gh issue view *) Bash(wc *) Read Write Grep Glob
 ---

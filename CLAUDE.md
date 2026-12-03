@@ -70,13 +70,13 @@ Do not ask a single agent to do all three jobs. Run them in parallel and consoli
 
 ## Production deployments
 
-Every production deployment gets a GitHub Release. The Releases page is the record of what is running in production; a deploy with no release is a gap in that record, and nobody goes back to fill it in later.
+Every production deployment gets a GitHub Release, unless the developer skips it and says why. The Releases page is the record of what is running in production; a deploy with no release is a gap in that record, and nobody goes back to fill it in later.
 
 - **When a production deploy happens, run [`/release-notes`](.claude/skills/release-notes/SKILL.md) in the same session.** Whether Claude ran the deploy, merged the PR that triggers it, or was told it happened, it prompts for this before moving on. Don't let it wait for "the next proper release".
 - **Tag the commit that was deployed**, not the branch head. Always pass its full SHA as `--target`: the branch may have moved, and a hotfix may not be on it at all.
 - **Hotfixes count.** A one-line fix cut straight to production is still a deploy and still gets a release.
-- **Deploys that run entirely in CI get one too.** Call [`draft-release.yml`](.github/workflows/draft-release.yml) from the deploy workflow once the deploy succeeds — see [`examples/deploy-release-step.yml`](examples/deploy-release-step.yml). It opens a placeholder draft at the deployed commit; `/release-notes` replaces the notes before anyone publishes. To deploy without a release, pass `skip_reason`; the reason is kept in the run summary.
-- **Skipping is the developer's call, and it's said out loud.** If they decline the release, don't push back — skip it, and say plainly that this deploy has no release. Never skip one silently.
+- **Deploys that run entirely in CI get one too.** Call [`draft-release.yml`](.github/workflows/draft-release.yml) from the deploy workflow once the deploy succeeds — see [`examples/deploy-release-step.yml`](examples/deploy-release-step.yml). It opens a placeholder draft at the deployed commit; `/release-notes` replaces the notes before anyone publishes. To deploy without a release, pass `skip_reason`; the reason is kept in the run summary, which is public on a public repo, so give the category, not incident detail.
+- **Skipping is the developer's call, and it's said out loud.** If they decline the release, don't push back — skip it, and say plainly that this deploy has no release and why. Never skip one silently. A skip reason Claude writes is scrubbed like release notes: no client names, PII or internal hosts.
 - **Claude creates the draft and never publishes it.** A release is public once published, so the draft is the review step. Publishing is a developer's job, and the deploy isn't recorded until they've done it.
 - Each project's `CLAUDE.md` states what counts as a production deploy (merge to `main`, a tag push, a manual command) under `## Skill Configuration` → `### release-notes`, so Claude can recognise one.
 

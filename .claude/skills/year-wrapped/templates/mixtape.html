@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{YEAR}} Mixtape</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=IBM+Plex+Mono:wght@400;600&family=Archivo:wght@400;600;800&family=Archivo+Narrow:wght@500;700&display=swap">
+<style>
+/* Layout: one cassette J-card unfolded down the page. Hero = the tape itself; Side A = the year's stats and hits; Side B = scratches, erasures, and the next tape. */
+/* SPEC REQUIREMENT — do not change without asking. The year-wrapped brief: a dark-only mixtape (smoked
+   tape plastic, cream J-card label, coloured rules on the factoids), kept identical every year so pages
+   compare. Literal colours in the cassette shading are part of that. Change it here, by PR. */
+:root{
+  --shell:#14161f;        /* smoked tape plastic, page ground */
+  --shell-2:#1d2030;      /* raised plastic */
+  --label:#efe6c8;        /* label paper */
+  --ink:#1b1c26;          /* ballpoint on label */
+  --ink-2:#4a4c60;        /* secondary ink on label */
+  --ink-3:#5d5f72;        /* tertiary ink on label */
+  --label-rule:#d8cfae;   /* ruled line on label */
+  --label-bonus:#e6dcb8;  /* bonus-track row */
+  --teal-ink:#277a6f;     /* teal that passes on label paper and the bonus row */
+  --hot:#ff5a7a;          /* hot-pink label stripe */
+  --amber:#ffb547;        /* VU meter amber */
+  --teal:#5fd4c4;         /* second stripe */
+  --fg:#e9e7f2;
+  --muted:#9a9cb3;
+  --rule:#2c3044;
+  --f-hand:"Permanent Marker","Marker Felt","Comic Sans MS",cursive;
+  --f-body:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-narrow:"Archivo Narrow","Arial Narrow",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--shell);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.55;
+  background-image:radial-gradient(ellipse at 20% -10%,#262a40 0,transparent 55%),radial-gradient(ellipse at 100% 30%,#221a2a 0,transparent 45%)}
+.wrap{max-width:980px;margin:0 auto;padding:40px 20px 80px;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{text-wrap:balance;margin:0}
+p{margin:0}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* ---------- cassette hero ---------- */
+.tape{background:linear-gradient(180deg,#2a2e42,#1b1e2c);border-radius:22px;padding:22px;box-shadow:0 30px 60px -20px #000,inset 0 1px 0 #ffffff14;position:relative}
+.tape::before,.tape::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#0c0d14;box-shadow:inset 0 1px 2px #000;top:12px}
+.tape::before{left:12px}.tape::after{right:12px}
+.label{background:var(--label);color:var(--ink);border-radius:10px;padding:18px 22px 20px;position:relative;overflow:hidden}
+.stripes{height:14px;margin:-18px -22px 14px;background:linear-gradient(180deg,var(--hot) 0 50%,var(--teal) 50% 100%)}
+.label-top{display:flex;justify-content:space-between;gap:12px;font-family:var(--f-narrow);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12px;flex-wrap:wrap}
+.label h1{font-family:var(--f-hand);font-weight:400;font-size:clamp(32px,6.4vw,64px);line-height:1.02;margin:10px 0 4px;transform:rotate(-1.2deg)}
+.label .sub{font-family:var(--f-hand);font-size:clamp(16px,2.4vw,21px);color:var(--ink-2)}
+.window{margin:18px auto 0;max-width:560px;height:96px;background:#0e1018;border-radius:48px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:relative;box-shadow:inset 0 2px 8px #000}
+.window .tapefilm{position:absolute;left:90px;right:90px;top:30px;bottom:30px;background:linear-gradient(90deg,#3b2a20,#5a3c2b,#3b2a20);border-radius:4px;opacity:.85}
+.reel{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,#efe6c8 0 9px,#0e1018 9px 12px,#d9d0b2 12px 100%);position:relative;z-index:1;animation:spin 3.2s linear infinite}
+.reel::before,.reel::after{content:"";position:absolute;inset:6px;border-radius:50%;
+  background:conic-gradient(transparent 0 20deg,#0e1018 20deg 40deg,transparent 40deg 140deg,#0e1018 140deg 160deg,transparent 160deg 260deg,#0e1018 260deg 280deg,transparent 280deg);
+  -webkit-mask:radial-gradient(circle,transparent 0 12px,#000 13px 22px,transparent 23px);mask:radial-gradient(circle,transparent 0 12px,#000 13px 22px,transparent 23px)}
+.reel.r{animation-duration:2.4s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.reel{animation:none}}
+.tape-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;color:var(--muted);font-family:var(--f-mono);font-size:12px}
+.tape-foot b{color:var(--amber);font-weight:600}
+
+/* ---------- section headers ---------- */
+.side{display:flex;align-items:baseline;gap:14px;border-bottom:2px dashed var(--rule);padding-bottom:10px;flex-wrap:wrap}
+.side .letter{font-family:var(--f-hand);font-size:44px;line-height:1;color:var(--hot)}
+.side.b .letter{color:var(--teal)}
+.side h2{font-family:var(--f-narrow);font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:15px;color:var(--muted)}
+.side .note{margin-left:auto;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+section{display:flex;flex-direction:column;gap:22px}
+.track-h{display:flex;gap:12px;align-items:baseline}
+.track-h .no{font-family:var(--f-mono);color:var(--amber);font-size:13px}
+.track-h h3{font-family:var(--f-body);font-weight:800;font-size:clamp(22px,3.2vw,30px);letter-spacing:-.01em}
+.lede{color:var(--muted);max-width:66ch}
+
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--rule);border:2px solid var(--rule);border-radius:12px;overflow:hidden}
+.stat{background:var(--shell-2);padding:16px 16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.stat .v{font-family:var(--f-mono);font-weight:600;font-size:clamp(24px,3.6vw,34px);color:var(--fg);font-variant-numeric:tabular-nums;line-height:1.1}
+.stat .k{font-family:var(--f-narrow);text-transform:uppercase;letter-spacing:.1em;font-size:12px;color:var(--muted)}
+.stat .d{font-size:13px;color:var(--muted)}
+.charts{display:grid;grid-template-columns:3fr 2fr;gap:18px}
+.panel{background:var(--shell-2);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;min-width:0}
+.panel h4{margin:0 0 4px;font-family:var(--f-narrow);text-transform:uppercase;letter-spacing:.1em;font-size:12px;color:var(--muted);font-weight:700}
+.panel .cap{font-size:13px;color:var(--muted);margin-top:8px}
+svg text{font-family:var(--f-mono);fill:var(--muted);font-size:10px}
+svg .val{fill:var(--fg);font-size:10px}
+.themes{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--f-mono);font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid var(--rule);background:var(--shell-2)}
+.chip b{color:var(--amber);font-weight:600;margin-left:6px}
+.factoids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.fact{border-left:3px solid var(--hot);padding:2px 0 2px 14px;min-width:0}
+.fact:nth-child(2){border-color:var(--teal)}.fact:nth-child(3){border-color:var(--amber)}
+.fact .k{font-family:var(--f-narrow);text-transform:uppercase;letter-spacing:.1em;font-size:12px;color:var(--muted)}
+.fact .v{font-weight:800;font-size:18px;margin:2px 0}
+.fact p{font-size:14px;color:var(--muted)}
+
+/* ---------- tracklist (wins) ---------- */
+.tracklist{list-style:none;margin:0;padding:0;background:var(--label);color:var(--ink);border-radius:12px;overflow:hidden}
+.tracklist li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;padding:14px 18px;border-bottom:1px solid var(--label-rule);align-items:start}
+.tracklist li:last-child{border-bottom:0}
+.tracklist .n{font-family:var(--f-hand);font-size:24px;line-height:1.1;color:var(--hot)}
+.tracklist .t{font-weight:800;font-size:17px;line-height:1.3}
+.tracklist .t small{display:block;font-weight:400;font-size:14px;color:var(--ink-2);margin-top:3px;line-height:1.45}
+.tracklist .len{font-family:var(--f-mono);font-size:12px;color:var(--ink-3);white-space:nowrap;padding-top:4px}
+.tracklist li.bonus{background:var(--label-bonus)}
+.tracklist li.bonus .n{color:var(--teal-ink)}
+.dim{opacity:.45}
+
+/* ---------- B side cards ---------- */
+.scratches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.scratch{background:var(--shell-2);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.scratch .tag{font-family:var(--f-mono);font-size:11px;color:var(--teal);letter-spacing:.06em;text-transform:uppercase}
+.scratch h4{margin:0;font-size:17px;font-weight:800;line-height:1.3}
+.scratch p{font-size:14px;color:var(--muted)}
+.scratch .take{color:var(--fg);font-size:14px;border-top:1px dashed var(--rule);padding-top:8px}
+.scratch .take b{font-family:var(--f-hand);font-weight:400;color:var(--amber);margin-right:6px}
+
+.erase{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.erase li{display:flex;gap:12px;padding:12px 14px;border:1px dashed var(--rule);border-radius:10px;min-width:0}
+.erase .x{font-family:var(--f-hand);color:var(--hot);font-size:22px;line-height:1}
+.erase strong{display:block;text-decoration:line-through;text-decoration-color:var(--hot);text-decoration-thickness:2px}
+.erase span{font-size:14px;color:var(--muted)}
+
+/* ---------- side C plan ---------- */
+.weeks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.week{background:var(--label);color:var(--ink);border-radius:10px;padding:14px 14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0;position:relative}
+.week:nth-child(even){transform:rotate(.6deg)}.week:nth-child(odd){transform:rotate(-.5deg)}
+.week .wk{font-family:var(--f-mono);font-size:11px;color:var(--ink-3);letter-spacing:.06em}
+.week h4{margin:0;font-family:var(--f-hand);font-weight:400;font-size:21px;line-height:1.1;color:var(--ink)}
+.week ul{margin:0;padding-left:18px;font-size:14px;line-height:1.45;display:flex;flex-direction:column;gap:5px}
+.rules{display:flex;flex-wrap:wrap;gap:10px}
+.rules .chip{border-color:var(--teal)}
+
+.liner{border-top:2px dashed var(--rule);padding-top:18px;color:var(--muted);font-size:13px;display:flex;flex-direction:column;gap:6px;max-width:80ch}
+.liner b{color:var(--fg)}
+
+@media (max-width:760px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .charts,.scratches,.erase,.factoids{grid-template-columns:1fr}
+  .weeks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .side .note{margin-left:0;width:100%}
+}
+@media (max-width:460px){
+  .weeks{grid-template-columns:1fr}
+  .window{height:76px;padding:0 14px}.reel{width:48px;height:48px}.window .tapefilm{left:62px;right:62px;top:24px;bottom:24px}
+  .tracklist li{grid-template-columns:32px minmax(0,1fr);}
+  .tracklist .len{grid-column:2;padding-top:0}
+}
+</style>
+<div class="wrap">
+
+  <header class="tape" aria-label="Cassette label">
+    <div class="label">
+      <div class="stripes"></div>
+      <div class="label-top"><span>Type II · High Bias · C-{{SESSIONS}}</span><span>Dolby NR ☐ on ☑ off</span></div>
+      <h1>{{YEAR}} Claude &amp; Life Wrapped</h1>
+      <p class="sub">a mixtape by {{INITIALS}} · recorded {{RANGE}} · {{PROJECTS}} projects, {{HERO_QUIP}}</p>
+      <div class="window" aria-hidden="true">
+        <div class="reel"></div><div class="tapefilm"></div><div class="reel r"></div>
+      </div>
+    </div>
+    <div class="tape-foot">
+      <span>SIDE A · the hits</span>
+      <span>counter <b>{{PROMPTS_RAW}}</b></span>
+      <span>SIDE B · scratches &amp; next tape</span>
+    </div>
+  </header>
+
+  <section aria-labelledby="sideA">
+    <div class="side"><span class="letter">A</span><h2 id="sideA">Side A · The year in numbers</h2><span class="note">source: Claude Code prompt history, {{RANGE}}</span></div>
+
+    <div class="track-h"><span class="no">A1</span><h3>Top stats</h3></div>
+    <div class="stats">
+      <div class="stat"><span class="k">Prompts sent</span><span class="v">{{PROMPTS}}</span><span class="d">≈ {{PER_DAY}} per active day</span></div>
+      <div class="stat"><span class="k">Sessions</span><span class="v">{{SESSIONS}}</span><span class="d">across {{PROJECTS}} projects</span></div>
+      <div class="stat"><span class="k">Active days</span><span class="v">{{ACTIVE_DAYS}}</span><span class="d">longest streak: {{STREAK}} days</span></div>
+      <div class="stat"><span class="k">Busiest month</span><span class="v">{{BUSIEST_MONTH}}</span><span class="d">{{BUSIEST_MONTH_NOTE}}</span></div>
+    </div>
+
+    <div class="charts">
+      <div class="panel">
+        <h4>Prompts by month · the VU meter</h4>
+        <svg viewBox="0 0 420 170" role="img" aria-label="{{MONTH_CHART_ALT}}" id="monthChart" style="width:100%;height:auto;display:block"></svg>
+        <p class="cap">{{MONTH_CAPTION}}</p>
+      </div>
+      <div class="panel">
+        <h4>Prompts by hour of day</h4>
+        <svg viewBox="0 0 300 170" role="img" aria-label="{{HOUR_CHART_ALT}}" id="hourChart" style="width:100%;height:auto;display:block"></svg>
+        <p class="cap">{{HOUR_CAPTION}}</p>
+      </div>
+    </div>
+
+    <div class="factoids">
+      <div class="fact"><div class="k">Longest thread</div><div class="v">{{THREAD_HEADLINE}}</div><p>{{THREAD_NOTE}}</p></div>
+      <div class="fact"><div class="k">Deepest dive</div><div class="v">{{DEEPEST_HEADLINE}}</div><p>{{DEEPEST_NOTE}}</p></div>
+      <div class="fact"><div class="k">Rhythm</div><div class="v">{{RHYTHM_HEADLINE}}</div><p>{{RHYTHM_NOTE}}</p></div>
+    </div>
+
+    <div class="track-h"><span class="no">A2</span><h3>Recurring themes</h3></div>
+    <div class="themes">
+      <!-- repeat: one chip per theme, highest count first -->
+      <span class="chip">{{THEME}}<b>{{COUNT}}</b></span>
+    </div>
+    <p class="lede">{{THEMES_LEDE}}</p>
+
+    <div class="track-h"><span class="no">A3</span><h3>Greatest hits, ranked by impact</h3></div>
+    <ol class="tracklist">
+      <!-- repeat: 5 to 10 wins, highest impact first -->
+      <li><span class="n">{{RANK}}</span><span class="t">{{WIN_TITLE}}<small>{{WIN_DETAIL}}</small></span><span class="len">{{WIN_WHEN}}</span></li>
+      <!-- optional: only with evidence from outside work, or from what the user told you -->
+      <li class="bonus"><span class="n">★</span><span class="t">Bonus track (Life): {{LIFE_TITLE}}<small>{{LIFE_DETAIL}}</small></span><span class="len">{{LIFE_WHEN}}</span></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="sideB">
+    <div class="side b"><span class="letter">B</span><h2 id="sideB">Side B · Scratches, skips &amp; plot twists</h2></div>
+
+    <div class="track-h"><span class="no">B1</span><h3>What didn't go to plan</h3></div>
+    <div class="scratches">
+      <!-- repeat: 4 to 6 lessons, each tied to a dated incident -->
+      <article class="scratch">
+        <span class="tag">{{LESSON_TAG}}</span>
+        <h4>{{LESSON_TITLE}}</h4>
+        <p>{{LESSON_WHAT_HAPPENED}}</p>
+        <p class="take"><b>Takeaway</b>{{LESSON_TAKEAWAY}}</p>
+      </article>
+    </div>
+
+    <div class="track-h"><span class="no">B2</span><h3>Hit erase: what to drop in {{NEXT_YEAR}}</h3></div>
+    <ul class="erase">
+      <!-- repeat: 4 to 6 habits, projects or time sinks -->
+      <li><span class="x" aria-hidden="true">✕</span><div><strong>{{DROP_TITLE}}</strong><span>{{DROP_REASON}}</span></div></li>
+    </ul>
+
+    <div class="track-h"><span class="no">B3</span><h3>Side C: the first 30 days of {{NEXT_YEAR}}</h3></div>
+    <p class="lede">{{PLAN_LEDE}}</p>
+    <div class="weeks">
+      <!-- repeat: exactly 4 weeks, one theme each -->
+      <div class="week"><span class="wk">WEEK {{N}} · {{WEEK_DATES}}</span><h4>{{WEEK_THEME}}</h4><ul><li>{{ACTION}}</li></ul></div>
+    </div>
+    <div class="rules">
+      <!-- repeat: 3 or 4 rules for the new year -->
+      <span class="chip">rule: {{RULE}}</span>
+    </div>
+  </section>
+
+  <footer class="liner">
+    <p><b>Liner notes.</b> {{LINER_NOTES}}</p>
+  </footer>
+</div>
+
+<script type="application/json" id="wrapped-data">{{CHARTS_JSON}}</script>
+<script>
+(function(){
+  var data=JSON.parse(document.getElementById('wrapped-data').textContent);
+  var css=getComputedStyle(document.documentElement);
+  function tok(n){return css.getPropertyValue(n).trim();}
+  var amber=tok('--amber'),hot=tok('--hot'),rule=tok('--rule'),teal=tok('--teal');
+  var NS='http://www.w3.org/2000/svg';
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e;}
+  // A round axis top a little above the peak, so every chart shares one honest scale.
+  function niceMax(v){var p=Math.pow(10,Math.floor(Math.log10(Math.max(v,1))));var s=[1,1.5,2,2.5,3,4,5,6,8,10];for(var i=0;i<s.length;i++)if(s[i]*p>=v*1.06)return s[i]*p;return 10*p;}
+  function bars(svg,vals,labels,opt){
+    var W=opt.w,H=170,top=16,bot=22,left=4,right=4,ch=H-top-bot,max=niceMax(Math.max.apply(null,vals));
+    var n=vals.length,slot=(W-left-right)/n,bw=slot*opt.fill;
+    [0.5,1].forEach(function(f){var y=top+ch*(1-f);svg.appendChild(el('line',{x1:left,x2:W-right,y1:y,y2:y,stroke:rule,'stroke-dasharray':'2 3'}));});
+    vals.forEach(function(v,i){
+      var h=ch*v/max,x=left+i*slot+(slot-bw)/2,y=top+ch-h;
+      var r=el('rect',{x:x,y:y,width:bw,height:Math.max(h,1),rx:2,fill:opt.color(v,i)});
+      if(opt.dim&&opt.dim(i))r.setAttribute('class','dim');
+      r.appendChild(el('title',{},(opt.name?opt.name(i):labels[i])+': '+v.toLocaleString()));
+      svg.appendChild(r);
+      if(labels[i])svg.appendChild(el('text',{x:x+bw/2,y:H-6,'text-anchor':'middle'},labels[i]));
+      if(opt.showVal&&opt.showVal(v,i))svg.appendChild(el('text',{x:x+bw/2,y:y-4,'text-anchor':'middle','class':'val'},v));
+    });
+  }
+  var m=data.by_month,peak=Math.max.apply(null,m),cur=data.in_progress_month_index;
+  bars(document.getElementById('monthChart'),m,data.months.map(function(s){return s[0];}),
+    {w:420,fill:.62,name:function(i){return data.months[i];},color:function(v){return v===peak?hot:amber;},
+     dim:function(i){return i===cur;},showVal:function(v){return v>0;}});
+  // Trim to the hours actually used, so the active day fills the panel.
+  var hv=data.by_hour,lo=0,hi=23;while(lo<hi&&!hv[lo])lo++;while(hi>lo&&!hv[hi])hi--;
+  var hours=[];for(var h=lo;h<=hi;h++)hours.push(h);
+  var hpeak=Math.max.apply(null,hv);
+  function hl(h){return h===0?'12a':h<12?h+'a':h===12?'12p':(h-12)+'p';}
+  bars(document.getElementById('hourChart'),hours.map(function(h){return hv[h];}),hours.map(function(h){return h%3===0||h===lo||h===hi?hl(h):'';}),
+    {w:300,fill:.7,name:function(i){return hl(hours[i]);},color:function(v,i){return hours[i]>=19?teal:(v===hpeak?hot:amber);},showVal:function(v){return v===hpeak;}});
+})();
+</script>

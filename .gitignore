@@ -38,3 +38,6 @@ node_modules/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Python bytecode from bundled skill scripts
+__pycache__/

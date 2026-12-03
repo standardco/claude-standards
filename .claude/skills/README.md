@@ -12,7 +12,7 @@ See [`docs/adoption.md`](../../docs/adoption.md) for how to set up the `## Skill
 
 ## Adding a skill
 
-1. Create a `<skill-name>/SKILL.md` file here. Supporting files can sit beside it (`references/`, `evals/`); adoption copies the whole folder.
+1. Create a `<skill-name>/SKILL.md` file here. Supporting files can sit beside it (`references/`, `scripts/`, `templates/`, `evals/`); adoption copies the whole folder.
 2. Write a structured prompt with clear inputs, steps, and expected outputs.
 3. Keep it generic — no project-specific URLs, IDs, or branch names. Use the project's `CLAUDE.md` for that.
 4. Document it in this README.
@@ -31,6 +31,7 @@ See [`docs/adoption.md`](../../docs/adoption.md) for how to set up the `## Skill
 | `/build-mcp-server` | "wrap this API in an MCP", "audit this MCP server" | Builds a read-only MCP server over an existing project's API, and audits one against the failure taxonomy that produces confidently wrong answers |
 | `/1password` | "use the token from 1Password", a task that needs a credential | Finds items by metadata, writes `op://` references, runs commands under `op run`, so secret values never enter Claude's context |
 | `/signature-dataviz` | Opt-in only: typed as `/signature-dataviz` | Art-directs a report, data story or standalone dashboard: finds the story, picks a visual direction, labels and annotates directly, critiques its own screenshot |
+| `/year-wrapped` | Opt-in only: typed as `/year-wrapped` | Turns a year of Claude Code prompt history and project memory into a one-page mixtape recap: stats, wins by impact, lessons, what to drop, a 30-day plan |
 
 ### sprint-recap
 
@@ -181,3 +182,15 @@ It doesn't prescribe colours: the caller sets them in the request or the project
 - Brand palette and typefaces, or the design system to follow
 - Default visual direction
 - Small-number suppression threshold (defaults to 10)
+
+### year-wrapped
+
+A year-end recap, run each December. It acts as the user's editor and data analyst, and builds one page from a year of Claude Code use: top stats and rhythm, the year's 5–10 biggest wins ranked by impact, lessons tied to dated incidents, what to drop, and a week-by-week plan for the first 30 days of the new year, built from the projects' open items. The design is a cassette mixtape, kept in `templates/mixtape.html` so it stays the same every year.
+
+The numbers come from `scripts/wrapped_stats.py` (stdlib Python), which reads `~/.claude/history.jsonl`. That file holds one line per prompt across every project, and it is the only local record that isn't pruned. The skill never reads the history files itself. People paste credentials and customer data into prompts, so the script reads the files and emits only counts, dated leads, and the location of each credential it finds, never the value. Redacted prompt excerpts are opt-in (`--samples`), because names and other personal details can't be caught by a pattern. Those findings go to the user first, as rotation items. Wins and lessons come from each project's memory, `CLAUDE.md` and git history, not from prompt volume, because the busiest thread is rarely the most important one. The page refers to people by role.
+
+**Opt-in.** `disable-model-invocation` is set, because the skill reads history from every project on the machine. claude.ai web and mobile chats aren't stored locally, so the "Life" side of the page depends on what the user adds.
+
+**Usage:** `/year-wrapped [year]`, which defaults to the current year.
+
+**Project context needed:** none. It's personal and reads `~/.claude` directly.

@@ -27,6 +27,7 @@ You don't need to read anything first, and you don't need to be at Standard Co. 
 | `.claude/agents/` | Parallel code-review subagents |
 | `.claude/commands/` | Shared slash commands |
 | `.claude/skills/` | Reusable task templates |
+| `.github/workflows/` | Reusable CI workflows projects call — a draft release on every production deploy |
 | `docs/` | Runbooks: secrets, privacy, MCP guidance, design baseline, adoption guide |
 | `examples/` | Starter templates for project-level config |
 

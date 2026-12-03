@@ -145,6 +145,8 @@ git diff main..staging --stat
 
 If a PR already exists from staging to the production branch, inform the user and ask whether to update it or skip.
 
+This PR body is not the release. Once it merges and production is deployed, run [`/release-notes`](../release-notes/SKILL.md) for the deployed commit — the base rules require a GitHub Release for every production deploy. Say so in the hand-back.
+
 ### 6. Key guidelines
 
 - For each task, include a **"What to test"** section with specific, actionable checklist items

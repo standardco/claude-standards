@@ -1,7 +1,7 @@
 ---
 name: release-notes
 description: Write technical release notes for a tag range by reconciling git history, merged PRs, linked issues, and sprint cards, then create a draft GitHub Release
-when_to_use: Use when the user asks for release notes, a changelog for a version, or notes for a GitHub Release — "write release notes for v2.4.0", "what shipped since the last tag", "draft the release"
+when_to_use: Use when the user asks for release notes, a changelog for a version, or notes for a GitHub Release — "write release notes for v2.4.0", "what shipped since the last tag", "draft the release". Also use whenever a production deployment has just happened, including a hotfix; the base rules require a release for every one
 argument-hint: "[version or tag range, e.g. v2.4.0 or v2.3.0..v2.4.0]"
 allowed-tools: Bash(git log *) Bash(git tag *) Bash(git describe *) Bash(git diff *) Bash(git show *) Bash(git rev-list *) Bash(git rev-parse *) Bash(git merge-base *) Bash(git shortlog *) Bash(git fetch *) Bash(gh release *) Bash(gh pr *) Bash(gh issue *) Bash(gh api *) Bash(wc *) Read Write Grep Glob
 ---
@@ -20,6 +20,7 @@ The organising idea: **git history is the spine, everything else is annotation.*
 
 Check the project's `CLAUDE.md` for defaults, then infer before asking:
 
+- **Deployed commit** — when this run follows a production deploy, the release is for exactly what went out. Establish the deployed SHA (from the deploy output, the merge commit, or the project's deploy trigger in `CLAUDE.md`) and use it as the end of the range and as `--target`, even if the release branch has moved on since.
 - **Range** — from the argument. Accept a single version (`v2.4.0` → previous tag to that tag), an explicit range (`v2.3.0..v2.4.0`), or nothing (previous tag to `HEAD`). Infer it; ask only when tags are ambiguous.
 - **Version number** — for an untagged release. Derive from the existing tag scheme, don't impose one. Propose it, and let the user confirm before it goes on a release.
 - **Release branch** — where releases are cut from. Defaults to the repo's default branch.

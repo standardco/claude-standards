@@ -70,7 +70,10 @@ Distinct from `/sprint-recap`: that one is time-boxed, pre-merge, and written fo
 
 **Usage:** `/release-notes [v2.4.0 | v2.3.0..v2.4.0]` — omit the range to use the last tag through `HEAD`.
 
+Run it after every production deploy, hotfixes included — the base rules require a release for each one, tagged at the deployed commit.
+
 **Project context needed** (in `CLAUDE.md` → `## Skill Configuration`):
+- What triggers a production deploy
 - Release branch and tag scheme
 - Notion sprint board URL and task ID prefix (optional — falls back to GitHub issues and PRs)
 

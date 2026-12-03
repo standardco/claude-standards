@@ -1,0 +1,38 @@
+# Example: add a draft-release job to a project's production deploy workflow.
+#
+# Copy the `release` job into the workflow that deploys to production and
+# adjust `needs` and the tag. The deploy job itself is a stand-in here.
+#
+# Pin the reusable workflow to a full commit SHA of claude-standards, not a
+# branch: this job holds `contents: write` on your repo, and a branch ref would
+# run whatever lands there next. Bump the SHA deliberately on resync.
+
+name: Deploy to production
+
+on:
+  push:
+    branches: [main] # <PRODUCTION DEPLOY TRIGGER — match Skill Configuration → release-notes>
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@<FULL_SHA> # pin, as above
+      # ... the project's existing build and deploy steps ...
+
+      # Derive the tag from the project's existing scheme. Don't invent one;
+      # this example assumes the version lives in a VERSION file.
+      - id: version
+        run: echo "tag=v$(cat VERSION)" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: deploy # runs only if the deploy succeeded
+    permissions:
+      contents: write
+    uses: standardco/claude-standards/.github/workflows/draft-release.yml@<FULL_SHA>
+    with:
+      tag: ${{ needs.deploy.outputs.tag }}
+      target: ${{ github.sha }} # the commit this run deployed — not the branch head at release time

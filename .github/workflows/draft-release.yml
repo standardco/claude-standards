@@ -1,0 +1,82 @@
+# Reusable workflow: open a draft GitHub Release for a production deploy.
+#
+# Call it from a project's deploy workflow, after the production deploy job
+# succeeds. See examples/deploy-release-step.yml for the caller.
+#
+# It records that a deploy happened; it does not write the notes. The draft
+# carries GitHub's generated notes as a placeholder, which /release-notes then
+# rewrites and a developer publishes. Never publishes, never runs project code.
+
+name: Draft release
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag, in the project's existing tag scheme
+        required: true
+        type: string
+      target:
+        description: Full 40-character SHA of the commit that was deployed
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the draft release; no other scope
+    concurrency:
+      group: draft-release-${{ inputs.tag }}
+    steps:
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          # Inputs go through env, never inline in the script: a tag name is
+          # caller-controlled text and would otherwise be shell-interpolated.
+          TAG: ${{ inputs.tag }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+
+          # A short SHA fails at the API with a bare 422; catch it here with a reason.
+          if ! [[ "$TARGET" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::target must be the full 40-character SHA of the deployed commit, got '$TARGET'"
+            exit 1
+          fi
+          if ! [[ "$TAG" =~ ^[A-Za-z0-9._/-]+$ ]]; then
+            echo "::error::tag '$TAG' contains characters not allowed in a tag name"
+            exit 1
+          fi
+
+          # Re-runs and repeat deploys of the same tag must not overwrite notes
+          # someone has already edited.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::notice::A release for $TAG already exists; leaving it unchanged."
+            exit 0
+          fi
+
+          # An earlier draft still waiting to be published means this deploy's
+          # generated notes overlap it. Say so; don't block the deploy record.
+          pending=$(gh release list --json tagName,isDraft --jq '[.[] | select(.isDraft) | .tagName] | join(", ")')
+          if [[ -n "$pending" ]]; then
+            echo "::warning::Unpublished draft release(s) already exist: $pending. Publish or fold them in when running /release-notes."
+          fi
+
+          gh release create "$TAG" \
+            --draft \
+            --target "$TARGET" \
+            --title "$TAG" \
+            --generate-notes
+
+          {
+            echo "### Draft release created for \`$TAG\`"
+            echo
+            echo "Deployed commit: \`$TARGET\`"
+            echo
+            echo "The notes are GitHub's generated placeholder, built from PR titles."
+            echo "Run \`/release-notes $TAG\` to replace and scrub them, then publish."
+          } >> "$GITHUB_STEP_SUMMARY"

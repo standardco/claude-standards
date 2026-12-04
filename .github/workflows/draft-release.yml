@@ -1,0 +1,147 @@
+# Reusable workflow: open a draft GitHub Release for a production deploy.
+#
+# Call it from a project's deploy workflow, after the production deploy job
+# succeeds. See examples/deploy-release-step.yml for the caller.
+#
+# It records that a deploy happened; it does not write the notes. The draft
+# carries GitHub's generated notes as a placeholder, which /release-notes then
+# rewrites and a developer publishes. Never publishes, never runs project code,
+# so it runs on the bare runner rather than the project's dev container.
+
+name: Draft release
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag, in the project's existing tag scheme; must change on every deploy
+        required: true
+        type: string
+      target:
+        description: Full 40-character SHA of the commit that was deployed
+        required: true
+        type: string
+      skip_reason:
+        description: Why this deploy gets no release. Set only to bypass; the reason is written to the run summary, which anyone who can see the run can read
+        required: false
+        type: string
+        default: ""
+
+permissions: {}
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create or retarget the draft release; no other scope
+    concurrency:
+      group: draft-release-${{ inputs.tag }}
+    steps:
+      - name: Create or retarget draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          # Inputs go through env, never inline in the script: a tag name is
+          # caller-controlled text and would otherwise be shell-interpolated.
+          TAG: ${{ inputs.tag }}
+          TARGET: ${{ inputs.target }}
+          SKIP_REASON: ${{ inputs.skip_reason }}
+        run: |
+          set -euo pipefail
+
+          # The bypass needs a reason, and the reason is kept with the deploy's
+          # run. It is written to the summary, never to the script's stdout, where
+          # caller text could be read as a workflow command. The runner still
+          # shows it in the step's env header, so it is public on a public repo.
+          if [[ -n "${SKIP_REASON//[[:space:]]/}" ]]; then
+            {
+              echo "### No release for this deploy"
+              echo
+              echo "Skipped on purpose. Reason given:"
+              echo
+              # Quote every line, so a multi-line reason sent through the API
+              # can't add headings that make the summary claim a release exists.
+              while IFS= read -r line; do printf '> %s\n' "$line"; done <<<"$SKIP_REASON"
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::notice::Release skipped by skip_reason; see the run summary."
+            exit 0
+          fi
+
+          # A short SHA fails at the API with a bare 422; catch it here with a reason.
+          # Neither input is echoed back: on a public repo these logs are public.
+          if ! [[ "$TARGET" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::target must be the full 40-character SHA of the deployed commit"
+            exit 1
+          fi
+          # git's own ref rules, plus no leading '-' so gh can't read the tag as a
+          # flag, and no '#' or '%', which git allows but would break the API path.
+          if [[ "$TAG" == -* || "$TAG" == *[#%]* ]] || ! git check-ref-format "refs/tags/$TAG"; then
+            echo "::error::tag is not a valid git tag name"
+            exit 1
+          fi
+
+          # Only "not found" means there is no release yet. Any other failure
+          # (rate limit, auth, 5xx) must stop here, or a second draft with the
+          # same tag gets created - drafts have no git tag to collide on.
+          if out=$(gh release view "$TAG" --json isDraft,targetCommitish --jq '"\(.isDraft) \(.targetCommitish)"' 2>&1); then
+            read -r is_draft draft_target <<<"$out"
+            if [[ "$is_draft" == "true" && "$draft_target" == "$TARGET" ]]; then
+              # A re-run of the job that created this draft. Nothing to change.
+              echo "::notice::Draft for $TAG already points at the deployed commit."
+            elif [[ "$is_draft" == "true" ]]; then
+              # Same version deployed again before the draft was published: the
+              # draft must point at what is running now. Notes are left alone.
+              gh release edit "$TAG" --target "$TARGET"
+              echo "::warning::Draft for $TAG retargeted to the latest deployed commit. If /release-notes already ran, re-run it to cover the new commits."
+            else
+              # A rollback, a re-run, or a config-only redeploy ships a commit
+              # that already has its release. Only new code under an old tag is
+              # an unrecorded deploy.
+              if ! tag_sha=$(gh api "repos/$GH_REPO/commits/refs/tags/$TAG" --jq .sha 2>/dev/null); then
+                echo "::error::Could not look up the commit for the published tag."
+                exit 1
+              fi
+              if [[ "$tag_sha" == "$TARGET" ]]; then
+                echo "::notice::$TAG is already published at the deployed commit; this deploy is already recorded."
+              else
+                echo "::error::$TAG is already published at a different commit, so this deploy has no release. Use a new tag, or pass skip_reason."
+                exit 1
+              fi
+            fi
+            exit 0
+          elif ! grep -qi 'not found' <<<"$out"; then
+            echo "::error::Could not check for an existing release: $out"
+            exit 1
+          fi
+
+          # If the tag already exists without a release, GitHub ignores --target
+          # and attaches the release to the tag's commit - a record of the wrong deploy.
+          if tag_sha=$(gh api "repos/$GH_REPO/commits/refs/tags/$TAG" --jq .sha 2>/dev/null) \
+             && [[ "$tag_sha" != "$TARGET" ]]; then
+            echo "::error::Tag $TAG already exists at a different commit from the one deployed. Use a new tag, or pass skip_reason."
+            exit 1
+          fi
+
+          # An earlier draft still waiting to be published means this deploy's
+          # generated notes overlap it. Say so, but never block the deploy record
+          # on it. A count only: draft tag names are restricted to write access.
+          pending=$(gh release list --limit 100 --json isDraft --jq '[.[] | select(.isDraft)] | length') || pending=0
+          if [[ "$pending" -gt 0 ]]; then
+            echo "::warning::$pending unpublished draft release(s) already exist. Publish or fold them in when running /release-notes."
+          fi
+
+          # The title marks the draft unfinished, so publishing it early is obvious.
+          gh release create "$TAG" \
+            --draft \
+            --target "$TARGET" \
+            --title "$TAG (UNREVIEWED: run /release-notes)" \
+            --generate-notes
+
+          {
+            echo "### Draft release created for \`$TAG\`"
+            echo
+            echo "Deployed commit: \`$TARGET\`"
+            echo
+            echo "The notes are GitHub's generated placeholder, built from PR titles."
+            echo "Run \`/release-notes $TAG\` to replace and scrub them, then publish."
+          } >> "$GITHUB_STEP_SUMMARY"

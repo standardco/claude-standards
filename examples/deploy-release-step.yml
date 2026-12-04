@@ -1,0 +1,70 @@
+# Example: add a draft-release job to a project's production deploy workflow.
+#
+# Copy the `release` job into the workflow that deploys to production and
+# adjust `needs` and the tag. The deploy job itself is a stand-in here.
+#
+# Pin the reusable workflow to a full commit SHA of claude-standards, not a
+# branch: this job holds `contents: write` on your repo, and a branch ref would
+# run whatever lands there next. The SHA must be on claude-standards' `main`.
+# GitHub also resolves SHAs from any fork of a public repo, so never take one
+# from a PR or a fork. Check before pinning or bumping it:
+#   gh api repos/standardco/claude-standards/compare/main...<sha> --jq .status
+# must print `behind` or `identical`.
+
+name: Deploy to production
+
+on:
+  push:
+    branches: [main] # the project's production deploy trigger
+  workflow_dispatch:
+    inputs:
+      release_skip_reason:
+        description: Leave empty to record a release. Fill in only to deploy without one, and say why. Anyone who can see the run can read it, so give the category, not incident detail, PII or internal names
+        required: false
+        default: ""
+
+permissions:
+  contents: read # widened per job only where needed
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    container: <PROJECT_DEV_IMAGE> # same image as local dev, per the base rules
+    # Only main deploys. A manual run can pick any branch, and the same run can
+    # skip its release, so the guard and the environment are what stop an
+    # unreviewed branch shipping unrecorded. In the production environment's
+    # settings, also restrict deployment branches to main.
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      sha: ${{ steps.version.outputs.sha }}
+    steps:
+      - uses: actions/checkout@<FULL_SHA> # pin, as above
+      # ... the project's existing build and deploy steps ...
+
+      # Derive the tag from the project's existing scheme. Don't invent one.
+      # It must change whenever new code deploys: a tag already published at a
+      # different commit fails the release job, because that deploy has no
+      # record. Rollbacks and re-runs of a released commit pass.
+      # This example assumes the version lives in a VERSION file.
+      #
+      # Record the commit actually checked out. github.sha is only the deployed
+      # commit for push and workflow_dispatch; under workflow_run or schedule
+      # it is the default branch head when the run started.
+      - id: version
+        run: |
+          echo "tag=v$(cat VERSION)" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: deploy # runs only if the deploy succeeded
+    permissions:
+      contents: write
+    uses: standardco/claude-standards/.github/workflows/draft-release.yml@<FULL_SHA>
+    with:
+      tag: ${{ needs.deploy.outputs.tag }}
+      target: ${{ needs.deploy.outputs.sha }}
+      # The bypass. Empty on push; set by hand on a manual run. Its reason is
+      # kept in the run summary, so the skip stays visible later.
+      skip_reason: ${{ inputs.release_skip_reason }}

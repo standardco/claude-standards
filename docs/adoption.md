@@ -113,7 +113,7 @@ The boundary is a `.gitleaks.toml` at the project root declaring the credential-
 
 **Skill Configuration is optional, and stubs are fine.** Every installed skill works whether or not it has an entry — an unconfigured skill just asks at runtime, which is usually the moment you actually know the answer. Setup writes the section with `<TODO>` markers rather than interviewing you about skills you may never run. Fill them in as you go.
 
-**Resolve every placeholder before committing.** Check with `git grep -nE '<[A-Z_]{2,}>' -- '*.json' '*.md'`. The exception is this repo itself — `examples/` and the docs here are templates, so unresolved placeholders are correct in `claude-standards` and nowhere else.
+**Resolve every placeholder before committing.** Check with `git grep -nE '<[A-Z_]{2,}>' -- '*.json' '*.md' '*.yml' '*.yaml'`. The exception is this repo itself — `examples/` and the docs here are templates, so unresolved placeholders are correct in `claude-standards` and nowhere else.
 
 ## After adoption
 

@@ -160,7 +160,7 @@ git diff main..staging --shortstat
 
 If a PR already exists from staging to the production branch, inform the user and ask whether to update it or skip. An update goes through step 5 and the same confirmation before `gh pr edit`.
 
-This PR body is not the release. Once it merges and production is deployed, run [`/release-notes`](../release-notes/SKILL.md) for the deployed commit — the base rules require a GitHub Release for every production deploy. Say so in the hand-back.
+This PR body is not the release. Once it merges and production is deployed, run [`/release-notes`](../release-notes/SKILL.md) for the deployed commit — the base rules require a GitHub Release for every production deploy unless the developer skips it. Say so in the hand-back.
 
 ### 7. Key guidelines
 

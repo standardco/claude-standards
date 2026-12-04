@@ -84,6 +84,7 @@ Key files:
 - **Task ID prefix:** `<PREFIX>-`
 
 ### release-notes
+- **Production deploy trigger:** <merge to `main` | push of a `v*` tag | `<DEPLOY_COMMAND>`> — every one gets a GitHub Release
 - **Release branch:** `main`
 - **Tag scheme:** `v<MAJOR>.<MINOR>.<PATCH>` | `<YYYY>.<MM>.<N>`
 - **Sprint board:** <NOTION_SPRINT_BOARD_URL> (optional — falls back to GitHub issues/PRs)

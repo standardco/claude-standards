@@ -12,7 +12,7 @@ See [`docs/adoption.md`](../../docs/adoption.md) for how to set up the `## Skill
 
 ## Adding a skill
 
-1. Create a `<skill-name>/SKILL.md` file here. Supporting files can sit beside it (`references/`, `scripts/`, `templates/`, `evals/`); adoption copies the whole folder.
+1. Create a `<skill-name>/SKILL.md` file here. Supporting files can sit beside it (`references/`, `scripts/`, `templates/`, `assets/`, `evals/`); adoption copies the whole folder.
 2. Write a structured prompt with clear inputs, steps, and expected outputs.
 3. Keep it generic — no project-specific URLs, IDs, or branch names. Use the project's `CLAUDE.md` for that.
 4. Document it in this README.
@@ -32,6 +32,7 @@ See [`docs/adoption.md`](../../docs/adoption.md) for how to set up the `## Skill
 | `/1password` | "use the token from 1Password", a task that needs a credential | Finds items by metadata, writes `op://` references, runs commands under `op run`, so secret values never enter Claude's context |
 | `/signature-dataviz` | Opt-in only: typed as `/signature-dataviz` | Art-directs a report, data story or standalone dashboard: finds the story, picks a visual direction, labels and annotates directly, critiques its own screenshot |
 | `/year-wrapped` | Opt-in only: typed as `/year-wrapped` | Turns a year of Claude Code prompt history and project memory into a one-page mixtape recap: stats, wins by impact, lessons, what to drop, a 30-day plan |
+| `/year-in-review` | Opt-in only: typed as `/year-in-review` | Turns a product's highlights, demo screenshots and notes into a branded year-in-review web page for partners and funders, with Standard Co in the footer |
 
 ### sprint-recap
 
@@ -197,3 +198,26 @@ The numbers come from `scripts/wrapped_stats.py` (stdlib Python), which reads `~
 **Usage:** `/year-wrapped [year]`, which defaults to the current year.
 
 **Project context needed:** none. It's personal and reads `~/.claude` directly.
+
+### year-in-review
+
+**Author:** Alex Pavluck ([@alexpavluck](https://github.com/alexpavluck)).
+
+A product's annual update for partners, funders or users, as one static web page: a headline, four key figures with sources, one story per highlight with a screenshot, an "also new" section, a "looking ahead" roadmap marked by how firm each item is, and the product's logo and colours with Standard Co credited in the footer. The output is a folder (`index.html`, `img/`, and a `README.md` for the developer who adds it to the production site), plus a private link when an artifact tool is available. It's a web page on purpose: email and PDF versions looked much worse when we tried them, so the skill suggests an email that links to the page instead.
+
+Screenshots come from a demo or test account. Opening a production screenshot already puts its data into the Claude workflow, so viewing each image is a backstop for what demo data still carries (a signed-in email, an API key, a partner's name next to an overdue figure), not the de-identification step. `scripts/crop.sh` crops and redacts with ffmpeg, because macOS `sips --cropOffset` ignores its offset, and refuses translucent redaction colours. `scripts/check_page.sh` fails on leftover placeholders, missing images, stray files in `img/` (where an uncropped original would be published) and broken contents links, then captures the page at desktop and 500px width with headless Chrome. Both need ffmpeg. Survey results and emails are asked for de-identified, the same as screenshots, and small counts of people stay off the page. A GitHub repo for the page is created only when asked, and private.
+
+Facts stay to what the sources support: no invented quotes or figures, planned work in the future tense, external sources credited with their own caveats, and people named only with the go-ahead. It never reads Claude Code prompt history.
+
+Distinct from `/year-wrapped`: that one is a personal recap of a year of Claude Code use. This one is about a product, for people outside the team.
+
+**Opt-in.** `disable-model-invocation` is set, so a plain "make a newsletter" doesn't run it. Making it automatic is a one-line change, deferred until it has been used on a real product.
+
+**Usage:** `/year-in-review [product and year]`
+
+**Project context needed** (in `CLAUDE.md` → `## Skill Configuration`, all optional):
+- Product name and public domain
+- Audience
+- Product logo path, and brand colours and typefaces or the design system to follow
+- Where the key figures come from (an analytics report skill, a dashboard)
+- Small-number threshold (defaults to 10)

@@ -126,6 +126,13 @@ Key files:
 - **Default direction:** <e.g. Editorial, or "none">
 - **Small-number threshold:** <e.g. counts under 10 are suppressed>
 
+### year-in-review
+- **Product and domain:** <PRODUCT NAME>, <PUBLIC DOMAIN or "none">
+- **Audience:** <e.g. programme staff and donors>
+- **Logo, colours and typefaces:** <PATH or URL to the product logo; brand colours and fonts, or "follow the design system">
+- **Key figures source:** <e.g. the usage-report skill, or a dashboard URL>
+- **Small-number threshold:** <e.g. counts under 10 are not shown>
+
 ## Conventions
 
 <!-- Add project-specific rules the style-enforcer should know about. -->

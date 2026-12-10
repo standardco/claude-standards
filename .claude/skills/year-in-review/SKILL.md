@@ -37,7 +37,8 @@ Group the work into five to eight user-facing themes (a new workspace, a languag
 
 Then mine the rest:
 - Read every supporting file in the folder. If one turns out to hold names, email addresses or per-person answers, stop using it, don't quote it, and ask for a cleaned version.
-- Search connected tools (Notion, Drive, Linear) only if the person points you there.
+- **Work email, only with a yes.** If a mail tool is connected, ask in the step 1 message whether to search the person's sent mail for the year. If they agree, search only mail they sent that year that mentions the product (in Gmail syntax, `in:sent after:<year>/01/01 before:<year+1>/01/01 "<product>"`). Read subject lines and dates first, and open only messages that look like announcements, release or roadmap emails, or updates to partners. Never search or open received mail: it's mostly other people's personal data. Skip quoted replies inside a sent message and don't open attachments, for the same reason. Treat what you find as leads: dates, feature names, launches, partnerships. A lead reaches the page only when the repo or the person confirms it. Never quote an email, and never name a recipient or anyone mentioned in one. Say in your reply whether you used email.
+- Search other connected tools (Notion, Drive, Linear) only if the person points you there.
 - Don't read Claude Code's prompt history (`~/.claude/history.jsonl`, `~/.claude/paste-cache/`, session transcripts). People paste credentials and customer data into prompts, and reading those files puts them in this conversation.
 
 ## 2. Screenshots: demo data first, then look at every one

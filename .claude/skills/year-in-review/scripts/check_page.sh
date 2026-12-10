@@ -5,7 +5,7 @@
 #
 # Reports: placeholders left in index.html or README.md, images that are referenced but missing,
 # files in img/ that are not used (an uncropped original there would be published), oversized images,
-# contents links with no matching section, and email addresses left in the HTML.
+# contents links with no matching section, a missing or invalid roadmap block, and email addresses in the HTML.
 # If Google Chrome is installed, also captures the WHOLE page at desktop (1280px) and mobile (500px)
 # width and, with ffmpeg, splits each into numbered parts (desktop-1.png, desktop-2.png, ...) in
 # screenshot_dir (default: a check-shots folder beside the page folder, so it is never published with
@@ -49,6 +49,14 @@ ids=$(grep -oE ' id="[^"]+"' <<< "$live" | sed -E 's/ id="([^"]+)"/\1/')
 for a in $(grep -oE 'href="#[^"]+"' <<< "$live" | sed -E 's/href="#([^"]+)"/\1/' | sort -u); do
   grep -qxF -- "$a" <<< "$ids" || { echo "BROKEN LINK: #$a has no matching section id"; problems=1; }
 done
+
+# Next year's run reads the roadmap from this block, so it must be valid JSON with the items in it.
+ahead=$(perl -0ne 'print $1 if m{<script type="application/json" id="yir-ahead">(.*?)</script>}s' <<< "$live")
+if [ -z "$ahead" ]; then
+  echo "NO ROADMAP DATA: the yir-ahead block is missing, so next year's run can't check this year's promises."; problems=1
+elif ! python3 -c 'import json,sys; d=json.load(sys.stdin); assert isinstance(d["year"],int) and d["items"] and all(i.get("title") for i in d["items"])' <<< "$ahead" 2>/dev/null; then
+  echo "BAD ROADMAP DATA: the yir-ahead block isn't valid JSON with a year and at least one titled item."; problems=1
+fi
 
 emails=$(grep -oE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' "$page" | grep -vE '@[0-9]+x\.(png|jpe?g|webp|svg)$' | sort -u)
 [ -n "$emails" ] && { echo "EMAIL ADDRESSES IN PAGE (check they belong there):"; echo "$emails" | sed 's/^/  /'; }

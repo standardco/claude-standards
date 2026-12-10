@@ -252,6 +252,13 @@ footer{break-before:avoid}
   Feedback table: <table class="stack"><thead><tr><th>What you told us</th><th>What we did</th></tr></thead>
                   <tbody><tr><td>...</td><td>...</td></tr></tbody></table>
 
+  What we said we'd do (from the second year): the same table, as its own section after the intro:
+    <section class="story" id="promised" aria-labelledby="promised-h"><div class="wrap"><div class="copy">
+      <h2 id="promised-h">What we said we'd do in {{YEAR}}</h2>
+      <table class="stack"><thead><tr><th>We said</th><th>Where it is now</th></tr></thead>
+      <tbody><tr><td>...</td><td>Shipped in May. <a href="#s1">Read more</a></td></tr>
+             <tr><td>...</td><td>Moved to {{NEXT_YEAR}}.</td></tr></tbody></table></div></div></section>
+
   Language chips: <div class="langs" aria-label="Languages"><span>EN</span><span>FR</span></div>
 
   Two screenshots stacked: wrap two <figure>s in <div class="stack2">.
@@ -285,6 +292,8 @@ footer{break-before:avoid}
       <div><h3>{{Item}}</h3><em>{{How firm: Committed · Q1 / Planned · Q2}}</em><p>{{One or two sentences.}}</p></div>
       <div><h3>{{Item}}</h3><em>{{How firm: Committed · Q1 / Planned · Q2}}</em><p>{{One or two sentences.}}</p></div>
     </div>
+    <!-- Next year's run reads this block to check what this roadmap promised. Keep it in step with the cards above. -->
+    <script type="application/json" id="yir-ahead">{"year":{{YEAR}},"items":[{"title":"{{Item}}","firmness":"{{How firm}}"}]}</script>
   </div>
 </section>
 

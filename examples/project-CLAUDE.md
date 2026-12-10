@@ -132,6 +132,7 @@ Key files:
 - **Logo, colours and typefaces:** <PATH or URL to the product logo; brand colours and fonts, or "follow the design system">
 - **Key figures source:** <e.g. the usage-report skill, or a dashboard URL>
 - **Tracker:** <SPRINT BOARD or ROADMAP URL> (optional — falls back to the release-notes sprint board)
+- **Previous pages:** <YEAR> → <LINK or FOLDER> (one line per year; next year's run checks its roadmap)
 - **Small-number threshold:** <e.g. counts under 10 are not shown>
 
 ## Conventions

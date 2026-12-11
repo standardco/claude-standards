@@ -128,7 +128,8 @@ Key files:
 
 ### year-in-review
 - **Product and domain:** <PRODUCT NAME>, <PUBLIC DOMAIN or "none">
-- **Audience:** <e.g. programme staff and donors>
+- **Audience:** <internal (who) | public> — decides what can go on the page
+- **Production screenshots:** <omit for demo data only, or "allowed — reason: <why demo data can't show it>; scope: staff users' names and work emails, never data about people served; approved by <role>, <date>" — a documented exception to the base data-privacy rule, internal audience only>
 - **Logo, colours and typefaces:** <PATH or URL to the product logo; brand colours and fonts, or "follow the design system">
 - **Key figures source:** <e.g. the usage-report skill, a dashboard URL, or "app records" (aggregate counts through a read-only credential)>
 - **Sibling repos:** <PATHS or owner/name of other repos that belong on the page, or "none">

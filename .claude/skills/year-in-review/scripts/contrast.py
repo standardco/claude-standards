@@ -16,7 +16,7 @@ PAIRS = [  # (text, background, where it appears)
     ("--ink", "--paper", "body text on alternate stories"),
     ("--muted", "--bg", "captions and labels"),
     ("--muted", "--paper", "captions on alternate stories"),
-    ("--accent", "--bg", "figures and links"),
+    ("--accent", "--bg", "links, strip and survey figures"),
     ("--accent", "--paper", "links on alternate stories"),
     ("--accent", "--accent-soft", "contents hover"),
     ("--ink", "--accent-soft", "callout text"),

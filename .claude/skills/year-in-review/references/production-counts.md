@@ -1,16 +1,18 @@
 # Counting the app's own records in production
 
-Read this before computing a key figure from production data. The root `CLAUDE.md` forbids production data for development and testing. A year-in-review figure is neither: it's reporting. For analysis, `docs/data-privacy.md` allows aggregated results only, never record-level data. Every rule below exists to keep a query on the aggregate side of that line. A query that returns no rows can still return identifiers, so "no `SELECT *`" is not enough.
+Read this before computing a key figure from the app's own records. The root `CLAUDE.md` forbids production data for development and testing. A year-in-review figure is neither: it's reporting. For analysis, `docs/data-privacy.md` allows aggregated results only, never record-level data. Every rule below exists to keep a query on the aggregate side of that line. A query that returns no rows can still return identifiers, so "no `SELECT *`" is not enough.
 
-## Who runs the queries
+## Try an API first
 
-**By default, the person runs them.** Write each query, explain what it counts, and have them run it and paste back the totals. That keeps production out of this session entirely.
+If the project has an API or a read-only MCP server that already exposes the figure (counts by year, by type, by status), use that instead of querying the database. It was built for outside access, its results are already shaped for it, and nothing in this file then applies except the traps at the end. The small-number rule in SKILL.md step 4 still applies to what goes on the page. Check the key's scope before treating a result as a total.
 
-**Querying directly is opt-in.** Do it only if the person asks for it, and then:
-- Show each query and get a yes for that query before running it. One yes doesn't cover the next query.
+## Querying the database
+
+Aggregate counts are allowed once the person says yes. One yes covers the run. Show each query as you run it, so the person can see what was asked.
 - Use a role that can read only the tables you need (or pre-built aggregate views). "Read-only" stops writes, not reads.
 - Prefer a replica, with a statement timeout, so a heavy `COUNT(DISTINCT …)` can't slow the primary.
 - Inject the credential at runtime with `/1password`, through the client's environment variables (for Postgres, `PGHOST`, `PGUSER`, `PGPASSWORD` and so on). Never use a connection URL, which drivers print in their errors.
+- If there's no credential available to you, give the person the queries to run and have them paste back the totals.
 
 ## What a query may return
 

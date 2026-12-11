@@ -11,14 +11,21 @@
 /* Year-in-review newsletter template (Standard Co). Change only the BRAND block in :root for a new product,
    unless the product has its own typefaces, in which case swap the Google Fonts link and the two font names. */
 
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 /* BRAND: set these from the product logo and site. --brand is the masthead and outlook band (deep, dark enough for white text);
-   --brand-deep a darker shade for the footer; --accent the one highlight colour for numbers, links and card labels. */
+   --brand-deep a darker shade for the footer; --accent the one highlight colour for numbers, links and card labels.
+   They stay the same in dark mode, except --accent and --accent-soft, which also appear in the two dark blocks below. */
 --brand:#1f2a63;--brand-deep:#141b47;--on-brand-muted:#d3d7ee;--on-brand-accent:#e7b3ea;
---bg:light-dark(#ffffff,#0e1330);--paper:light-dark(#f4f5fa,#151b40);--ink:light-dark(#151a35,#e9ebf6);
---muted:light-dark(#50566f,#aab0cc);--line:light-dark(#dfe2ee,#2a3160);
---accent:light-dark(#8a3c8f,#d38fd7);--accent-soft:light-dark(#f6ecf7,#2a1f45)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+--accent:#8a3c8f;--accent-soft:#f6ecf7;
+--bg:#ffffff;--paper:#f4f5fa;--ink:#151a35;--muted:#50566f;--line:#dfe2ee}
+/* DARK: the same values twice, once for the viewer's system setting and once for an explicit data-theme="dark".
+   Keep the two blocks identical. Screen only, so printing always uses the light values. */
+@media screen and (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+--accent:#d38fd7;--accent-soft:#2a1f45;
+--bg:#0e1330;--paper:#151b40;--ink:#e9ebf6;--muted:#aab0cc;--line:#2a3160}}
+@media screen{:root[data-theme="dark"]{color-scheme:dark;
+--accent:#d38fd7;--accent-soft:#2a1f45;
+--bg:#0e1330;--paper:#151b40;--ink:#e9ebf6;--muted:#aab0cc;--line:#2a3160}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
@@ -53,8 +60,20 @@ box-shadow:0 24px 48px -24px rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.06)}
 .nums span{font-size:15px;color:var(--muted)}
 .src{font-size:13px;color:var(--muted);margin:0 0 8px}
 
+/* lead figure: an alternative to .nums when one number clearly leads (pattern in the comment block) */
+.yin{padding-top:48px}
+.yin h2{font-size:clamp(28px,3.6vw,44px);letter-spacing:-.01em}
+.yin>p{margin:10px 0 0;color:var(--muted);max-width:68ch}
+.big{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:14px;margin:26px 0 10px}
+.big>div{border:1px solid var(--line);border-radius:14px;padding:22px 22px 20px;display:flex;flex-direction:column;justify-content:flex-end}
+.big b{display:block;font:800 clamp(34px,3.8vw,46px)/1 "Plus Jakarta Sans",sans-serif;color:var(--ink);margin-bottom:8px;font-variant-numeric:tabular-nums}
+.big span{font-size:15px;color:var(--muted);line-height:1.4}
+.big .lead{grid-row:span 2;background:var(--brand);border-color:var(--brand);padding:30px}
+.big .lead b{font-size:clamp(72px,10vw,132px);line-height:.92;color:var(--on-brand-accent);letter-spacing:-.03em}
+.big .lead span{color:var(--on-brand-muted);font-size:17px;max-width:42ch}
+
 /* contents */
-.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-block:1px solid var(--line);margin-top:34px}
+.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-block:1px solid var(--line);margin-top:34px}
 .toc .scroll{display:flex;gap:6px;padding-block:10px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
 .toc a{flex:none;text-decoration:none;color:var(--ink);font-size:15px;font-weight:600;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
 .toc a:hover,.toc a:focus-visible{background:var(--accent-soft);color:var(--accent);outline:none}
@@ -118,6 +137,7 @@ footer{background:var(--brand-deep);color:var(--on-brand-muted);padding:40px 0 4
 .foot a{color:#fff}
 
 @media(max-width:860px){
+.big{grid-template-columns:repeat(2,minmax(0,1fr))}.big .lead{grid-column:1/-1;grid-row:auto}
 .cards.two{grid-template-columns:minmax(0,1fr)}
 .sgrid,.story.flip .sgrid,.note{grid-template-columns:minmax(0,1fr)}
 .story.flip .copy{order:0}
@@ -126,6 +146,7 @@ footer{background:var(--brand-deep);color:var(--on-brand-muted);padding:40px 0 4
 .cards{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:600px){
+.big{grid-template-columns:minmax(0,1fr)}.big .lead b{font-size:clamp(48px,14vw,72px)}
 body{font-size:16px}
 .mtop img{height:46px}.issue{text-align:left}
 .hl,.pair,.survey{grid-template-columns:minmax(0,1fr)}
@@ -134,11 +155,11 @@ td:first-child{width:auto}
 table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0;text-align:start}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--muted);font-weight:600}
 }
 @media print{
-:root,:root[data-theme=dark]{color-scheme:light}
+:root{color-scheme:light}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 @page{size:290mm 410mm;margin:0}
 .toc{display:none}
-figure,.nums,.survey,table,.cards div,.callout,.hl li{break-inside:avoid}
+figure,.nums,.big,.survey,table,.cards div,.callout,.hl li{break-inside:avoid}
 h2{break-after:avoid}
 .story{break-inside:avoid-page}
 .ahead,footer{break-inside:avoid}
@@ -179,7 +200,7 @@ footer{break-before:avoid}
 </header>
 
 <main>
-<!-- KEY FIGURES. Exactly four, each from a named source. Delete the strip rather than pad it. -->
+<!-- KEY FIGURES. Exactly four, each from a named source (or the lead-figure block in the comment block, five). Delete the strip rather than pad it. -->
 <div class="wrap">
   <div class="nums" role="list">
     <div role="listitem"><b>{{N1}}</b><span>{{label 1}}</span></div>
@@ -247,6 +268,15 @@ footer{break-before:avoid}
 
 <!-- OPTIONAL PATTERNS (copy into a story's .copy or a full-width .wrap as needed):
 
+  Lead figure, in place of the .nums strip when one number clearly leads. The heading leads with that number:
+    <div class="wrap"><section class="yin" aria-labelledby="yin-h">
+      <h2 id="yin-h">A year of {{activity}}</h2>
+      <p>{{Date range, what's counted and what's excluded.}}</p>
+      <div class="big" role="list">
+        <div class="lead" role="listitem"><b>{{N}}</b><span>{{label}}</span></div>
+        <div role="listitem"><b>{{N}}</b><span>{{label}}</span></div> ...three more...
+      </div></section></div>
+
   Survey stats:   <div class="survey"><div><b>50</b><span>survey responses</span></div> ...three items... </div>
 
   Feedback table: <table class="stack"><thead><tr><th>What you told us</th><th>What we did</th></tr></thead>
@@ -282,7 +312,7 @@ footer{break-before:avoid}
 </main>
 
 <!-- OUTLOOK: next year's roadmap. Two or three cards (use class="cards two" for two). The <em> line under each heading says how firm the item is:
-     "Committed · Q1 2027", "Planned · Q2 2027". Items still being designed go in the intro sentence, not a card. -->
+     "Committed · Q1 {{NEXT_YEAR}}", "Planned · Q2 {{NEXT_YEAR}}". Items still being designed go in the intro sentence, not a card. -->
 <section class="ahead" id="ahead" aria-labelledby="ahead-h">
   <div class="wrap">
     <h2 id="ahead-h">Looking ahead to {{NEXT_YEAR}}</h2>

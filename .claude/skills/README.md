@@ -12,7 +12,7 @@ See [`docs/adoption.md`](../../docs/adoption.md) for how to set up the `## Skill
 
 ## Adding a skill
 
-1. Create a `<skill-name>/SKILL.md` file here. Supporting files can sit beside it (`references/`, `scripts/`, `templates/`, `evals/`); adoption copies the whole folder.
+1. Create a `<skill-name>/SKILL.md` file here. Supporting files can sit beside it (`references/`, `scripts/`, `templates/`, `assets/`, `evals/`); adoption copies the whole folder.
 2. Write a structured prompt with clear inputs, steps, and expected outputs.
 3. Keep it generic — no project-specific URLs, IDs, or branch names. Use the project's `CLAUDE.md` for that.
 4. Document it in this README.
@@ -32,6 +32,7 @@ See [`docs/adoption.md`](../../docs/adoption.md) for how to set up the `## Skill
 | `/1password` | "use the token from 1Password", a task that needs a credential | Finds items by metadata, writes `op://` references, runs commands under `op run`, so secret values never enter Claude's context |
 | `/signature-dataviz` | Opt-in only: typed as `/signature-dataviz` | Art-directs a report, data story or standalone dashboard: finds the story, picks a visual direction, labels and annotates directly, critiques its own screenshot |
 | `/year-wrapped` | Opt-in only: typed as `/year-wrapped` | Turns a year of Claude Code prompt history and project memory into a one-page mixtape recap: stats, wins by impact, lessons, what to drop, a 30-day plan |
+| `/year-in-review` | Opt-in only: typed as `/year-in-review`, usually in December | Celebrates a project's year: drafts highlights from its releases and merged PRs, then builds a branded year-in-review web page with demo screenshots, with Standard Co in the footer |
 
 ### sprint-recap
 
@@ -197,3 +198,40 @@ The numbers come from `scripts/wrapped_stats.py` (stdlib Python), which reads `~
 **Usage:** `/year-wrapped [year]`, which defaults to the current year.
 
 **Project context needed:** none. It's personal and reads `~/.claude` directly.
+
+### year-in-review
+
+**Author:** Alex Pavluck ([@alexpavluck](https://github.com/alexpavluck)).
+
+Run from whatever project you're working on, usually in December, to celebrate the year's progress. The result is one static web page for the team, partners, funders or users: a headline, the year in numbers, a short intro, one story per highlight with a screenshot, an "also new" section, a "looking ahead" roadmap marked by how firm each item is, and the product's logo and colours with Standard Co credited in the footer. The output is a folder (`index.html`, `img/`, and a `README.md` for the developer who adds it to the production site), plus a shareable link when an artifact tool is available; the skill reports its sharing state and narrows it if it's wider than the audience. It's a web page on purpose: email and PDF versions looked much worse when we tried them, so the skill suggests an email that links to the page instead.
+
+**Where the year comes from.** It drafts the highlights from the project itself, reading GitHub Releases, merged PRs and commits every time, because plenty of work ships without a release, plus any sibling repos that belong on the page. It groups the work into themes ranked by what changed for users, not a changelog. The team adds anything the repo doesn't show, and cuts and reorders, before anything is written. It also reads the project's tracker (Notion, Linear, Jira) for cards completed in the year and the roadmap, counting a Done card as shipped only if the repo or the person backs it. If a mail tool is connected and the person agrees, it lists mail they sent that year about the product, and opens only the messages they pick. Received mail stays out, because it's mostly other people's personal data. Nothing below a quote marker is used, and nothing from an email is quoted or names anyone.
+
+**Last year's promises.** Each page carries its "looking ahead" roadmap as a JSON block (`yir-ahead`, which `check_page.sh` validates). From the second year on, the run reads it from the page listed under `Previous pages`, marks each item shipped, partly shipped or not yet against the repo and tracker, and puts a "What we said we'd do" table on the new page. Slipped items are stated plainly rather than dropped. Nothing is marked shipped without evidence.
+
+**Key figures** come from a configured source, then from analytics confirmed to be live (a retired product can sit in a layout recording nothing), then from the app's own records as aggregate counts. For those it uses the project's API or a read-only MCP server where one exposes the figure. Otherwise, with the person's yes, it runs aggregate counts against the database, which `docs/data-privacy.md` allows for analysis only as aggregated results. `references/production-counts.md` sets the rules: a narrowly scoped role through `/1password`, each query shown as it runs. Only counts and numeric sums are allowed, grouped only by dimensions that identify no one, and counts of people under the threshold are suppressed inside the query. It offers about ten candidate figures and lets the person pick five, one to lead and four beside it (or four in a strip when none leads), plus any secondary figures for the panel below.
+
+**Audience comes first**, because it decides what may go on the page: internal (our team and the organisation that commissioned the product: names, engineering detail, with a go-ahead) or public (roles instead of names, nothing internal). The person sets it each run, the most public signal wins, and an unattended run assumes public. Pages travel, so an internal page carries an audience line, and its production screenshots are replaced before any wider sharing.
+
+**Screenshots** depend on who the data in them is about. Opening a screenshot puts its data into the Claude workflow whoever reads the page, so data about the people a product serves (patients, learners, grades) is demo-only at every audience. Production screenshots of staff users (the people who operate the product) are allowed only for an internal audience, and only where the project's committed `CLAUDE.md` records that exception with its reason, scope and approver, which is how the base rules let a project override one. The person says what each file is before Claude opens it. Redactions are confirmed by the person before anything is published. Real PII turning up anyway is treated as a privacy incident under `docs/data-privacy.md`, not a file to swap. Everything else is demo data. Viewing each image is a backstop for what remains (browser bars, a signed-in email, an API key, an unexplained failure count), not the de-identification step. Survey results and emails are asked for de-identified too, and small counts of people stay off the page.
+
+**Scripts.** `crop.sh` crops and redacts with ffmpeg, because macOS `sips --cropOffset` ignores its offset, and refuses translucent redaction colours. `placeholder.sh` makes labelled SVG placeholders, so the page can be built and reviewed as a private draft before screenshots arrive. `check_page.sh` fails on leftover placeholders, missing images, stray files in `img/` (where an uncropped original would be published), broken contents links and a bad roadmap block, then captures the page at desktop and 500px width with headless Chrome; `--draft` accepts placeholder images. `contrast.py` checks the token colour pairs the page uses, in both modes. `artifact_copy.sh` generates the copy the Artifact tool publishes (no document skeleton), staged in the scratchpad, so the published page is never edited by hand. `crop.sh` and `check_page.sh` need ffmpeg. A GitHub repo for the page is created only when asked, and private.
+
+Facts stay to what the sources support: no invented quotes or figures, planned work in the future tense, external sources credited with their own caveats, and people named only with the go-ahead. It never reads Claude Code prompt history.
+
+Distinct from `/year-wrapped`: that one is a personal recap of a year of Claude Code use. This one is about a project's year, for its team and the people it serves.
+
+**Opt-in.** `disable-model-invocation` is set, so a plain "make a newsletter" doesn't run it. Making it automatic is a one-line change, deferred until it has been used on more than one project.
+
+**Usage:** `/year-in-review [year]`, which defaults to the current year.
+
+**Project context needed** (in `CLAUDE.md` → `## Skill Configuration`, all optional):
+- Product name and public domain
+- Audience: internal or public
+- Production screenshots exception, if any (internal audience only)
+- Product logo path, and brand colours and typefaces or the design system to follow
+- Where the key figures come from (an analytics report skill, a dashboard, or app records)
+- Sprint board or tracker (falls back to the `release-notes` or `sprint-recap` one)
+- Sibling repos that belong on the page
+- Previous pages, by year (the skill offers to add each new one)
+- Small-number threshold (defaults to 10)

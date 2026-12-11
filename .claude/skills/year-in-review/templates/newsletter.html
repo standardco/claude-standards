@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{PRODUCT}} {{YEAR}} year in review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Year-in-review newsletter template (Standard Co). Change only the BRAND block in :root for a new product,
+   unless the product has its own typefaces, in which case swap the Google Fonts link and the two font names. */
+
+:root{color-scheme:light;
+/* BRAND: set these from the product logo and site. --brand is the masthead and outlook band (deep, dark enough for white text);
+   --brand-deep a darker shade for the footer; --accent the one highlight colour for links, the four-figure strip and survey figures.
+   They stay the same in dark mode, except --accent and --accent-soft, which also appear in the two dark blocks below. */
+--brand:#1f2a63;--brand-deep:#141b47;--on-brand-muted:#d3d7ee;--on-brand-accent:#e7b3ea;
+--accent:#8a3c8f;--accent-soft:#f6ecf7;
+--bg:#ffffff;--paper:#f4f5fa;--ink:#151a35;--muted:#50566f;--line:#dfe2ee}
+/* DARK: the same values twice, once for the viewer's system setting and once for an explicit data-theme="dark".
+   Keep the two blocks identical. Screen only, so printing always uses the light values. */
+@media screen and (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+--accent:#d38fd7;--accent-soft:#2a1f45;
+--bg:#0e1330;--paper:#151b40;--ink:#e9ebf6;--muted:#aab0cc;--line:#2a3160}}
+@media screen{:root[data-theme="dark"]{color-scheme:dark;
+--accent:#d38fd7;--accent-soft:#2a1f45;
+--bg:#0e1330;--paper:#151b40;--ink:#e9ebf6;--muted:#aab0cc;--line:#2a3160}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Plus Jakarta Sans",system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+a{color:var(--accent)}
+img{display:block;max-width:100%;height:auto}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+
+/* masthead */
+.mast{background:var(--brand);color:#fff;padding:22px 0 0;position:relative}
+.mast::after{content:"";position:absolute;inset:auto 0 0 0;height:140px;background:var(--bg)}
+.mast:not(:has(.shot))::after{display:none}  /* no masthead screenshot: no overhang band */
+.mast:not(:has(.shot)) .hero{padding-bottom:clamp(40px,6vw,72px)}
+.mtop{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-bottom:22px;border-bottom:1px solid rgba(255,255,255,.18)}
+.mtop img{height:58px;width:auto}
+.issue{font-size:15px;color:var(--on-brand-muted);text-align:right}
+.issue b{display:block;color:#fff;font:700 16px "Plus Jakarta Sans",sans-serif}
+.hero{padding:clamp(36px,6vw,72px) 0 36px;display:grid;gap:18px;max-width:860px}
+.hero h1{font-size:clamp(36px,5.6vw,60px);font-weight:800;letter-spacing:-.02em}
+.hero p{margin:0;font-size:19px;color:var(--on-brand-muted);max-width:680px}
+.shot{position:relative;z-index:1;border-radius:14px;overflow:hidden;background:#fff;
+box-shadow:0 24px 48px -24px rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.06)}
+.bar{height:30px;background:#e8eaf2;display:flex;align-items:center;gap:7px;padding:0 12px}
+.bar i{width:10px;height:10px;border-radius:50%;background:#c3c7d6}
+.bar span{margin-left:10px;font-size:13px;color:#5b6078;background:#fff;border-radius:6px;padding:3px 14px;line-height:1.3}
+
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:14px;margin:44px 0 10px;overflow:hidden}
+.nums div{padding:22px 22px 20px;border-left:1px solid var(--line)}
+.nums div:first-child{border-left:0}
+.nums b{display:block;font:800 clamp(30px,3.6vw,42px)/1 "Plus Jakarta Sans",sans-serif;color:var(--accent);margin-bottom:8px;font-variant-numeric:tabular-nums}
+.nums span{font-size:15px;color:var(--muted)}
+.src{font-size:13px;color:var(--muted);margin:0 0 8px}
+
+/* the year in numbers: a lead tile and four beside it, then secondary figures as one panel with hairline dividers */
+.yin{padding-top:48px}
+.yin h2{font-size:clamp(28px,3.6vw,44px);letter-spacing:-.01em}
+.yin>p{margin:10px 0 0;color:var(--muted);max-width:68ch}
+.big{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:14px;margin:26px 0 10px}
+.big>div{border:1px solid var(--line);border-radius:14px;padding:22px 22px 20px;display:flex;flex-direction:column;justify-content:flex-end}
+.big b{display:block;font:800 clamp(34px,3.8vw,46px)/1 "Plus Jakarta Sans",sans-serif;color:var(--ink);margin-bottom:8px;font-variant-numeric:tabular-nums}
+.big span{font-size:15px;color:var(--muted);line-height:1.4}
+.big .lead{grid-row:span 2;background:var(--brand);border-color:var(--brand);padding:30px}
+.big .lead b{font-size:clamp(56px,7vw,112px);line-height:.92;color:var(--on-brand-accent);letter-spacing:-.03em}
+.big .lead span{color:var(--on-brand-muted);font-size:17px;max-width:42ch}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0 0 10px}
+.more>div{padding:18px 22px;box-shadow:1px 1px 0 var(--line)}  /* hairlines that leave no grey block in a short last row */
+.more b{display:block;font:800 28px/1 "Plus Jakarta Sans",sans-serif;color:var(--ink);margin-bottom:6px;font-variant-numeric:tabular-nums}
+.more span{font-size:15px;color:var(--muted);line-height:1.4}
+
+/* contents */
+.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-block:1px solid var(--line);margin-top:34px}
+.toc .scroll{display:flex;gap:6px;padding-block:10px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:15px;font-weight:600;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+.toc a:hover,.toc a:focus-visible{background:var(--accent-soft);color:var(--accent);outline:none}
+@media(max-width:900px){.toc{position:static}}
+
+/* intro */
+.note{padding:clamp(48px,6vw,80px) 0 clamp(36px,5vw,56px);max-width:760px}
+.note h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:18px}
+.note p{margin:0 0 14px;max-width:68ch}
+
+/* stories */
+.story{padding:clamp(48px,6vw,84px) 0;border-top:1px solid var(--line)}
+.story.alt{background:var(--paper);border-top:0}
+.sgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
+.story.flip .sgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.story.flip .copy{order:2}
+.sgrid.one{grid-template-columns:minmax(0,1fr)!important}  /* a story with no screenshot */
+.copy h2{font-size:clamp(28px,3.2vw,38px);margin-bottom:16px;letter-spacing:-.01em}
+.copy p{margin:0 0 14px}
+.copy p,.copy ul,.callout{max-width:68ch}
+.copy ul{margin:0 0 14px;padding-left:20px}.copy li{margin-bottom:6px}
+figure{margin:0}
+figure .frame{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff;box-shadow:0 12px 28px -18px rgba(0,0,0,.25)}
+figcaption{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.45}
+.stack2{display:grid;gap:18px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:28px}
+.pair figcaption b{color:var(--ink)}
+.pair.rows{grid-template-columns:minmax(0,1fr);max-width:980px}  /* use for wide crops (wider than about 2:1) so each image stays readable */
+.callout{background:var(--accent-soft);padding:16px 20px;border-radius:12px;margin:18px 0 0;font-size:16px}
+.langs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.langs span{font:700 15px "Plus Jakarta Sans",sans-serif;border:1.5px solid var(--accent);color:var(--accent);border-radius:8px;padding:8px 14px}
+.survey{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 18px}
+.survey div{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.survey b{display:block;font:800 30px/1 "Plus Jakarta Sans",sans-serif;color:var(--accent);margin-bottom:6px;font-variant-numeric:tabular-nums}
+.survey span{font-size:14px;color:var(--muted);line-height:1.35;display:block}
+table{border-collapse:collapse;width:100%;font-size:16px;margin-top:6px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 14px "Plus Jakarta Sans",sans-serif;color:var(--muted)}
+td:first-child{font-weight:600;width:34%}
+
+/* outlook */
+.ahead{background:var(--brand);color:#fff;padding:clamp(52px,7vw,96px) 0}
+.ahead h2{font-size:clamp(32px,4vw,48px);margin-bottom:12px}
+.ahead>.wrap>p{color:var(--on-brand-muted);max-width:640px;margin:0 0 32px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cards.two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:820px}
+.cards div{border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:22px}
+.cards h3{font-size:21px;margin-bottom:8px;color:#fff}
+.cards p{margin:0;color:var(--on-brand-muted);font-size:16px}
+.cards em{display:block;font:700 14px "Plus Jakarta Sans",sans-serif;font-style:normal;color:var(--on-brand-accent);margin:0 0 8px}
+
+footer{background:var(--brand-deep);color:var(--on-brand-muted);padding:40px 0 48px;font-size:15px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.foot .logos{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.foot .logos img.n{height:46px;width:auto}.foot .logos img.s{height:24px;width:auto}
+.foot .logos .div{width:1px;height:36px;background:rgba(255,255,255,.25)}
+.foot p{margin:0;max-width:460px}
+.foot a{color:#fff}
+.foot .aud{flex-basis:100%;max-width:none;font-size:14px}
+
+@media(max-width:860px){
+.big{grid-template-columns:repeat(2,minmax(0,1fr))}.big .lead{grid-column:1/-1;grid-row:auto}
+.cards.two{grid-template-columns:minmax(0,1fr)}
+.sgrid,.story.flip .sgrid{grid-template-columns:minmax(0,1fr)}
+.story.flip .copy{order:0}
+.nums{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nums div:nth-child(3){border-left:0}.nums div:nth-child(n+3){border-top:1px solid var(--line)}
+.cards{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+.big{grid-template-columns:minmax(0,1fr)}.big .lead b{font-size:clamp(48px,14vw,72px)}
+body{font-size:16px}
+.mtop img{height:46px}.issue{text-align:left}
+.pair,.survey{grid-template-columns:minmax(0,1fr)}
+.mast::after{height:60px}
+td:first-child{width:auto}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0;text-align:start}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--muted);font-weight:600}
+}
+@media print{
+:root{color-scheme:light}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@page{size:290mm 410mm;margin:0}
+.toc{display:none}
+figure,.nums,.big,.more,.survey,table,.cards div,.callout{break-inside:avoid}
+h2{break-after:avoid}
+.story{break-inside:avoid-page}
+.ahead,footer{break-inside:avoid}
+footer{break-before:avoid}
+.note{padding-top:56px}
+.nums{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.nums div{border-top:0!important;border-left:1px solid var(--line)!important}.nums div:first-child{border-left:0!important}
+.sgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)!important}
+.story.flip .sgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr)!important}
+.story.flip .copy{order:2!important}
+.cards{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.cards.two{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.stack2 figure+figure{display:none}
+.story{padding:44px 0}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<!-- MASTHEAD. The product logo must read on --brand: use a light/white version, or bake it onto the brand colour.
+     The screenshot is optional: keep it only if it shows something new this year. Without it, delete the .shot block. -->
+<header class="mast">
+  <div class="wrap">
+    <div class="mtop">
+      <img src="img/product-logo.svg" alt="{{PRODUCT}}" width="{{LOGO_W at 58px tall}}" height="58">
+      <div class="issue"><b>Year in review</b>{{MONTH}} {{YEAR}}</div>
+    </div>
+    <div class="hero">
+      <h1>{{HEADLINE}}</h1>
+      <p>{{STANDFIRST: one sentence listing the year's main changes}}</p>
+    </div>
+    <div class="shot">
+      <div class="bar"><i></i><i></i><i></i><span>{{PRODUCT_DOMAIN}}</span></div>
+      <img src="img/hero.jpg" alt="{{describe the screenshot}}" width="1500" height="846">
+    </div>
+    <!-- Optional: <p class="src" style="position:relative;z-index:1;margin-top:10px">One district's view, with school names removed.</p> -->
+  </div>
+</header>
+
+<main>
+<!-- THE YEAR IN NUMBERS. Every key figure lives here, each from a named source (a story may still carry a sourced fact
+     of its own). The lead tile holds the one number that leads, with four beside it. Secondary figures go in the .more
+     panel directly below (delete it if there are none). With exactly four figures and no clear lead, replace the .big
+     block with the .nums strip from the comment block, keeping the heading and source line. With a lead and only two
+     others, add style="grid-row:auto" to .lead; with three, move one up from .more or use the strip. -->
+<div class="wrap">
+  <section class="yin" id="numbers" aria-labelledby="yin-h">
+    <h2 id="yin-h">A year of {{activity}}</h2>
+    <p>{{Date range, what's counted and what's excluded.}}</p>
+    <div class="big" role="list">
+      <div class="lead" role="listitem"><b>{{N}}</b><span>{{label}}</span></div>
+      <div role="listitem"><b>{{N}}</b><span>{{label}}</span></div>
+      <div role="listitem"><b>{{N}}</b><span>{{label}}</span></div>
+      <div role="listitem"><b>{{N}}</b><span>{{label}}</span></div>
+      <div role="listitem"><b>{{N}}</b><span>{{label}}</span></div>
+    </div>
+    <div class="more" role="list">
+      <div role="listitem"><b>{{N}}</b><span>{{label}}</span></div>
+      <div role="listitem"><b>{{N}}</b><span>{{label}}</span></div>
+      <div role="listitem"><b>{{N}}</b><span>{{label}}</span></div>
+    </div>
+    <p class="src">{{Where these figures come from, and as of when.}}</p>
+  </section>
+</div>
+
+<!-- INTRO: a heading and two or three paragraphs. No highlight list: the contents bar below does that job. -->
+<div class="wrap">
+  <section class="note" id="intro" aria-labelledby="intro-h">
+    <h2 id="intro-h">{{Intro heading}}</h2>
+    <p>{{Who the product serves and what this issue covers.}}</p>
+    <p>{{Optional: who joined, who to thank.}}</p>
+  </section>
+</div>
+
+<!-- CONTENTS. One link per section id below, short labels. -->
+<nav class="toc" aria-label="Contents">
+  <div class="wrap scroll">
+    <a href="#s1">{{Section 1 label}}</a>
+    <a href="#s2">{{Section 2 label}}</a>
+    <a href="#ahead">{{NEXT_YEAR}}</a>
+  </div>
+</nav>
+
+<!-- STORY: text left, screenshot right. Alternate .story / .story.alt backgrounds,
+     and add .flip to every other one so the screenshot swaps sides. -->
+<section class="story alt" id="s1" aria-labelledby="s1-h">
+  <div class="wrap sgrid">
+    <div class="copy">
+      <h2 id="s1-h">{{Heading that states the point}}</h2>
+      <p>{{What changed, for whom, and why it matters.}}</p>
+    </div>
+    <figure>
+      <div class="frame"><img src="img/s1.jpg" alt="{{alt}}" width="1500" height="900" loading="lazy"></div>
+      <figcaption>{{Caption. Say "sample data" if the screenshot uses it.}}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="story flip" id="s2" aria-labelledby="s2-h">
+  <div class="wrap sgrid">
+    <div class="copy">
+      <h2 id="s2-h">{{Heading}}</h2>
+      <p>{{Body}}</p>
+      <p class="callout">{{Optional: one sourced fact or a "try it" tip.}}</p>
+    </div>
+    <figure>
+      <div class="frame"><img src="img/s2.jpg" alt="{{alt}}" width="1500" height="900" loading="lazy"></div>
+      <figcaption>{{Caption}}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- OPTIONAL PATTERNS (copy into a story's .copy or a full-width .wrap as needed):
+
+  Four-figure strip, in place of the .big block inside the numbers section when there are exactly four figures and none leads:
+    <div class="nums" role="list">
+      <div role="listitem"><b>{{N}}</b><span>{{label}}</span></div> ...three more...
+    </div>
+
+  Survey stats:   <div class="survey"><div><b>50</b><span>survey responses</span></div> ...three items... </div>
+
+  Feedback table: <table class="stack"><thead><tr><th>What you told us</th><th>What we did</th></tr></thead>
+                  <tbody><tr><td>...</td><td>...</td></tr></tbody></table>
+
+  What we said we'd do (from the second year): the same table, as its own section right after the contents bar, linked from it.
+  It takes .alt, so the first story after it starts as a plain .story:
+    <section class="story alt" id="promised" aria-labelledby="promised-h"><div class="wrap"><div class="copy">
+      <h2 id="promised-h">What we said we'd do in {{YEAR}}</h2>
+      <table class="stack"><thead><tr><th>We said</th><th>Where it is now</th></tr></thead>
+      <tbody><tr><td>...</td><td>Shipped in May. <a href="#s1">Read more</a></td></tr>
+             <tr><td>...</td><td>Moved to {{NEXT_YEAR}}.</td></tr></tbody></table></div></div></section>
+
+  Language chips: <div class="langs" aria-label="Languages"><span>EN</span><span>FR</span></div>
+
+  Two screenshots stacked: wrap two <figure>s in <div class="stack2">.
+
+  Story with no screenshot: <div class="wrap sgrid one"> and leave out the <figure>.
+
+  "Also new": a full-width section for good screenshots that aren't headline highlights:
+    <section class="story" id="also"><div class="wrap">
+      <div class="copy"><h2>Also new in {{YEAR}}</h2></div>
+      <div class="pair"><figure>...</figure><figure>...</figure></div></div></section>
+
+  Before / after, full width (crop both images to the SAME aspect ratio).
+  Side by side suits screenshots up to about 2:1. For wider crops use <div class="pair rows"> so they stack:
+    <section class="story alt" id="sX"><div class="wrap">
+      <div class="copy" style="max-width:68ch"><h2>...</h2><p>...</p></div>
+      <div class="pair">
+        <figure><div class="frame"><img src="img/before.jpg" alt="..."></div><figcaption><b>Before.</b> ...</figcaption></figure>
+        <figure><div class="frame"><img src="img/after.jpg" alt="..."></div><figcaption><b>After.</b> ...</figcaption></figure>
+      </div></div></section>
+-->
+</main>
+
+<!-- OUTLOOK: next year's roadmap. Two or three cards (use class="cards two" for two). The <em> line under each heading says how firm the item is:
+     "Committed · Q1 {{NEXT_YEAR}}", "Planned · Q2 {{NEXT_YEAR}}". Items still being designed go in the sentence under the heading, not a card. -->
+<section class="ahead" id="ahead" aria-labelledby="ahead-h">
+  <div class="wrap">
+    <h2 id="ahead-h">Looking ahead to {{NEXT_YEAR}}</h2>
+    <p>{{One sentence.}}</p>
+    <div class="cards">
+      <div><h3>{{Item}}</h3><em>{{How firm: Committed · Q1 / Planned · Q2}}</em><p>{{One or two sentences.}}</p></div>
+      <div><h3>{{Item}}</h3><em>{{How firm: Committed · Q1 / Planned · Q2}}</em><p>{{One or two sentences.}}</p></div>
+      <div><h3>{{Item}}</h3><em>{{How firm: Committed · Q1 / Planned · Q2}}</em><p>{{One or two sentences.}}</p></div>
+    </div>
+    <!-- Next year's run reads this block to check what this roadmap promised. Keep it in step with the cards above. -->
+    <script type="application/json" id="yir-ahead">{"year":{{YEAR}},"items":[{"title":"{{Item}}","firmness":"{{How firm}}"}]}</script>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div class="logos">
+      <img class="n" src="img/product-logo.svg" alt="{{PRODUCT}}" width="{{LOGO_W at 46px tall}}" height="46">
+      <span class="div" aria-hidden="true"></span>
+      <img class="s" src="img/standardco-logo-light.svg" alt="Standard Co" width="124" height="24">
+    </div>
+    <p>{{PRODUCT}} is built and supported by Standard Co. {{Thank-you line.}} Questions and feedback are always welcome at <a href="https://{{PRODUCT_DOMAIN}}">{{PRODUCT_DOMAIN}}</a>.</p>
+    <p class="aud">{{AUDIENCE_LINE: "Internal: prepared for (who). Replace the screenshots and check every name before sharing more widely." On a public page, delete this line.}}</p>
+    <!-- No public domain? Drop the link sentence, put the product name in the browser bar, and note it in the README. -->
+  </div>
+</footer>
+
+</body>
+</html>

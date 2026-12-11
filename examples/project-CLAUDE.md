@@ -126,6 +126,17 @@ Key files:
 - **Default direction:** <e.g. Editorial, or "none">
 - **Small-number threshold:** <e.g. counts under 10 are suppressed>
 
+### year-in-review
+- **Product and domain:** <PRODUCT NAME>, <PUBLIC DOMAIN or "none">
+- **Audience:** <internal (who) | public> — decides what can go on the page
+- **Production screenshots:** <omit for demo data only, or "allowed — reason: <why demo data can't show it>; scope: staff users' names and work emails, never data about people served; approved by <role>, <date>" — a documented exception to the base data-privacy rule, internal audience only>
+- **Logo, colours and typefaces:** <PATH or URL to the product logo; brand colours and fonts, or "follow the design system">
+- **Key figures source:** <e.g. the usage-report skill, a dashboard URL, or "app records" (aggregate counts through a read-only credential)>
+- **Sibling repos:** <PATHS or owner/name of other repos that belong on the page, or "none">
+- **Tracker:** <SPRINT BOARD or ROADMAP URL> (optional — falls back to the release-notes or sprint-recap board)
+- **Previous pages:** <YEAR> → <LINK or FOLDER> (one line per year; next year's run checks its roadmap)
+- **Small-number threshold:** <e.g. counts under 10 are not shown>
+
 ## Conventions
 
 <!-- Add project-specific rules the style-enforcer should know about. -->

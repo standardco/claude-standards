@@ -221,7 +221,7 @@ Facts stay to what the sources support: no invented quotes or figures, planned w
 
 Distinct from `/year-wrapped`: that one is a personal recap of a year of Claude Code use. This one is about a project's year, for its team and the people it serves.
 
-**Opt-in.** `disable-model-invocation` is set, so a plain "make a newsletter" doesn't run it. Making it automatic is a one-line change, deferred until it has been used on more than one project.
+**Opt-in, deliberately.** `disable-model-invocation` is set, so it runs only when someone types `/year-in-review`; a plain "make a newsletter" doesn't run it. It's used about once a year, with a decision about audience up front, so typing the command is the right trigger. It stays opt-in.
 
 **Usage:** `/year-in-review [year]`, which defaults to the current year.
 
